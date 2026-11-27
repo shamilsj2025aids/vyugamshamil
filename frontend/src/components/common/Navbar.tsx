@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { Menu, X, User, LogOut, ArrowRight } from '@/components/ui/google-material-icons';
-import { motion } from 'motion/react';
+import React, { useEffect, useState } from 'react';
+import { Menu, X, Check, User, LogOut, ArrowRight } from '@/components/ui/google-material-icons';
+import { AnimatePresence, motion } from 'motion/react';
+import NumberFlow from '@number-flow/react';
 import { useAuth } from '../../context/AuthContext';
+import { VariableFontHover } from '@/components/ui/variable-font-hover';
+import { REGISTRATION_DEADLINE } from './CountdownTimer';
 
 interface NavbarProps {
   activeTab: string;
@@ -9,9 +12,51 @@ interface NavbarProps {
   onOpenAuthModal: (mode: 'login' | 'register') => void;
 }
 
+function getTimeLeft() {
+  const rem = Math.max(0, Math.floor((REGISTRATION_DEADLINE - Date.now()) / 1000));
+  const d = Math.floor(rem / 86400);
+  const h = Math.floor((rem % 86400) / 3600);
+  const m = Math.floor((rem % 3600) / 60);
+  const s = rem % 60;
+  return {
+    d: String(d).padStart(2, '0'),
+    h: String(h).padStart(2, '0'),
+    m: String(m).padStart(2, '0'),
+    s: String(s).padStart(2, '0'),
+    hasDays: d > 0,
+  };
+}
+
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenAuthModal }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [islandHovered, setIslandHovered] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+
+  useEffect(() => {
+    const checkScroll = () => {
+      const hero = document.getElementById('home');
+      if (!hero) {
+        setPastHero(window.scrollY > 120);
+        return;
+      }
+      const rect = hero.getBoundingClientRect();
+      setPastHero(rect.bottom <= 85);
+    };
+    checkScroll();
+    window.addEventListener('scroll', checkScroll, { passive: true });
+    window.addEventListener('resize', checkScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkScroll);
+      window.removeEventListener('resize', checkScroll);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const navTabs = [
     { id: 'home', label: 'Home' },
@@ -26,157 +71,301 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
       : []),
   ];
 
-  return (
-    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50 shadow-2xs transition-all">
-      {/* Top Gradient Accent Line */}
-      <div className="w-full h-1 bg-gradient-to-r from-purple-700 via-indigo-600 to-purple-800" />
+  const midIndex = Math.ceil(navTabs.length / 2);
+  const leftTabs = navTabs.slice(0, midIndex);
+  const rightTabs = navTabs.slice(midIndex);
 
-      {/* Main Navbar Row */}
-      <div className="relative w-full px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
-        
-        {/* Left: SECE Brand Logo */}
-        <div 
-          className="flex items-center cursor-pointer select-none shrink-0 group lg:justify-self-start"
-          onClick={() => setActiveTab('home')}
-        >
-          <img
-            src="/sece_logo/vyugam-logo.png"
-            alt="Sri Eshwar Vyugam AI 2027"
-            className="h-9 sm:h-12 w-auto object-contain shrink-0 group-hover:opacity-90 transition-opacity"
+  const renderNavButton = (tab: { id: string; label: string }) => {
+    const isActive = activeTab === tab.id;
+    return (
+      <button
+        key={tab.id}
+        onClick={() => setActiveTab(tab.id)}
+        className={`relative whitespace-nowrap px-1 py-2 text-xs tracking-wide transition-colors duration-200 cursor-pointer select-none ${
+          isActive ? 'text-purple-950 font-bold' : 'text-slate-600 hover:text-slate-900'
+        }`}
+      >
+        {isActive && (
+          <motion.div
+            layoutId="navbar-active-indicator"
+            className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-purple-700"
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
           />
-        </div>
+        )}
+        <VariableFontHover
+          label={tab.label}
+          fromFontVariationSettings="'wght' 400"
+          toFontVariationSettings="'wght' 700"
+          staggerDuration={0.03}
+          staggerFrom="center"
+          className="relative z-10"
+        />
+      </button>
+    );
+  };
 
-        {/* Center: Main Navigation */}
-        <nav className="hidden xl:flex absolute left-1/2 -translate-x-1/2 items-center justify-center gap-2.5 xl:gap-6">
-          {navTabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative whitespace-nowrap px-1 py-2.5 text-xs font-semibold tracking-wide transition-colors duration-200 cursor-pointer select-none ${
-                  isActive ? 'text-purple-950 font-bold' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="navbar-active-indicator"
-                    className="absolute inset-x-1 bottom-0 h-0.5 bg-purple-700"
-                    transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right: Action Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {isAuthenticated && user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <div 
-                className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-slate-800 select-none"
-                title={`${user.name} (${user.role.toUpperCase()})`}
-              >
-                <div className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0">
-                  <User className="w-3 h-3 stroke-[2.5]" />
-                </div>
-                <div className="flex items-center gap-1 leading-none">
-                  <span className="hidden sm:inline text-slate-500 font-sans text-xs">Hello,</span>
-                  <span className="font-semibold text-purple-900 text-xs sm:text-sm max-w-[78px] sm:max-w-none truncate">
-                    {(() => {
-                      const clean = user.name.replace(/\(.*?\)/g, '').trim();
-                      const parts = clean.split(/\s+/);
-                      if (parts.length > 1 && (parts[0].endsWith('.') || ['Dr', 'Prof', 'Mr', 'Ms', 'Mrs'].includes(parts[0]))) {
-                        return parts[1];
-                      }
-                      return parts[0] || 'User';
-                    })()}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={logout}
-                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-800 transition-colors cursor-pointer"
-                title="Logout"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                onClick={() => onOpenAuthModal('login')}
-                className="hidden sm:inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
-              >
-                <span>Log In</span>
-              </button>
-
-              <button
-                onClick={() => onOpenAuthModal('register')}
-                className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4.5 py-1.5 sm:py-2 bg-gradient-to-r from-purple-700 via-indigo-600 to-purple-800 hover:from-purple-800 hover:to-indigo-700 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-[0_2px_12px_rgba(109,40,217,0.25)] hover:shadow-[0_4px_16px_rgba(109,40,217,0.35)] transition-all active:scale-95 cursor-pointer group"
-              >
-                <span>REGISTER</span>
-                <span className="hidden sm:inline">TEAM</span>
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
-          )}
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors"
-            aria-label="Toggle Navigation Menu"
+  const renderActions = () => (
+    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {isAuthenticated && user ? (
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div
+            className="flex items-center gap-1.5 sm:gap-2 text-xs font-semibold text-slate-800 select-none"
+            title={`${user.name} (${user.role.toUpperCase()})`}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <div className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0">
+              <User className="w-3 h-3 stroke-[2.5]" />
+            </div>
+            <div className="flex items-center gap-1 leading-none">
+              <span className="hidden sm:inline text-slate-500 font-sans text-xs">Hello,</span>
+              <span className="font-semibold text-purple-900 text-xs sm:text-sm max-w-[78px] sm:max-w-none truncate">
+                {(() => {
+                  const clean = user.name.replace(/\(.*?\)/g, '').trim();
+                  const parts = clean.split(/\s+/);
+                  if (parts.length > 1 && (parts[0].endsWith('.') || ['Dr', 'Prof', 'Mr', 'Ms', 'Mrs'].includes(parts[0]))) {
+                    return parts[1];
+                  }
+                  return parts[0] || 'User';
+                })()}
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={logout}
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-800 transition-colors cursor-pointer"
+            title="Logout"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Logout</span>
           </button>
         </div>
+      ) : (
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const current = localStorage.getItem('vyugam_hero_border') !== 'false';
+              const next = !current;
+              localStorage.setItem('vyugam_hero_border', String(next));
+              window.dispatchEvent(new CustomEvent('vyugam:toggle-hero-border', { detail: next }));
+            }}
+            className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-full transition-colors cursor-pointer"
+            title="Toggle Hero Border"
+          >
+            <span>Toggle Border</span>
+          </button>
 
-      </div>
+          <button
+            onClick={() => onOpenAuthModal('login')}
+            className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
+          >
+            <span>Log In</span>
+          </button>
+
+          <button
+            onClick={() => onOpenAuthModal('register')}
+            className="inline-flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-purple-700 via-indigo-600 to-purple-800 hover:from-purple-800 hover:to-indigo-700 text-white text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-[0_2px_12px_rgba(109,40,217,0.25)] hover:shadow-[0_4px_16px_rgba(109,40,217,0.35)] transition-all active:scale-95 cursor-pointer group"
+          >
+            <span>REGISTER</span>
+            <span className="hidden sm:inline">TEAM</span>
+            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Menu Button */}
+      <button
+        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        className="xl:hidden p-2 text-slate-700 hover:bg-slate-100 rounded-full cursor-pointer transition-colors"
+        aria-label="Toggle Menu"
+      >
+        {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+      </button>
+    </div>
+  );
+
+  const renderDynamicIsland = () => (
+    <motion.div
+      layout
+      onMouseEnter={() => setIslandHovered(true)}
+      onMouseLeave={() => setIslandHovered(false)}
+      initial={{ opacity: 0, scale: 0.7, width: 0 }}
+      animate={{ opacity: 1, scale: 1, width: 'auto' }}
+      exit={{ opacity: 0, scale: 0.7, width: 0 }}
+      transition={{ type: 'spring', stiffness: 200, damping: 24, mass: 0.85 }}
+      style={{ borderRadius: islandHovered ? 24 : 9999 }}
+      className="relative shrink-0 z-50 bg-[#180838] text-white border border-purple-400/35 shadow-[0_8px_28px_rgba(24,8,56,0.4)] cursor-pointer select-none overflow-hidden"
+    >
+      <motion.div layout="position" className="px-4 py-2 flex flex-col items-center">
+        {/* Compact top row (always visible) */}
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center font-mono text-xs sm:text-sm font-bold tracking-wider tabular-nums text-white whitespace-nowrap">
+            {timeLeft.hasDays && (
+              <>
+                <NumberFlow value={Number(timeLeft.d)} format={{ minimumIntegerDigits: 2 }} />
+                <span className="mr-1">d</span>
+              </>
+            )}
+            <NumberFlow value={Number(timeLeft.h)} format={{ minimumIntegerDigits: 2 }} />
+            <span>:</span>
+            <NumberFlow value={Number(timeLeft.m)} format={{ minimumIntegerDigits: 2 }} />
+            <span>:</span>
+            <NumberFlow value={Number(timeLeft.s)} format={{ minimumIntegerDigits: 2 }} />
+          </span>
+
+          <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+
+          <span
+            className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+              isAuthenticated
+                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/40'
+                : 'bg-rose-500/20 text-rose-400 border border-rose-400/40'
+            }`}
+            title={isAuthenticated ? 'Registered' : 'Not Registered'}
+          >
+            {isAuthenticated ? (
+              <Check className="w-3 h-3 stroke-[3]" />
+            ) : (
+              <X className="w-3 h-3 stroke-[3]" />
+            )}
+          </span>
+        </div>
+
+        {/* Expanded content inside the same morphing island (no box around countdown) */}
+        <AnimatePresence>
+          {islandHovered && (
+            <motion.div
+              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26, mass: 0.9 }}
+              className="w-64 space-y-3 overflow-hidden"
+            >
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-purple-200/80 font-semibold">
+                <span>Deadline</span>
+                <span className={isAuthenticated ? 'text-emerald-400' : 'text-rose-400'}>
+                  {isAuthenticated ? 'Registered' : 'Not Registered'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5 text-center py-1">
+                {[
+                  { val: Number(timeLeft.d), lbl: 'DAYS' },
+                  { val: Number(timeLeft.h), lbl: 'HRS' },
+                  { val: Number(timeLeft.m), lbl: 'MIN' },
+                  { val: Number(timeLeft.s), lbl: 'SEC' },
+                ].map((u) => (
+                  <div key={u.lbl}>
+                    <div className="font-mono text-lg font-bold tabular-nums leading-none">
+                      <NumberFlow value={u.val} format={{ minimumIntegerDigits: 2 }} />
+                    </div>
+                    <div className="text-[8px] tracking-widest text-purple-200/60 mt-1">{u.lbl}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pb-1">
+                <span className="text-[11px] text-purple-100/80 truncate">
+                  {isAuthenticated && user ? user.name : 'Complete team registration'}
+                </span>
+                <button
+                  onClick={() => (isAuthenticated ? setActiveTab('student-portal') : onOpenAuthModal('register'))}
+                  className="shrink-0 px-3 py-1 rounded-full bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white transition-colors cursor-pointer"
+                >
+                  {isAuthenticated ? 'Portal →' : 'Register →'}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  );
+
+  return (
+    <header className="fixed top-3 left-0 right-0 z-50 mx-auto w-[calc(100%-1.5rem)] max-w-[1440px]">
+      <motion.div
+        layout
+        transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+        className={`w-full flex justify-between ${
+          pastHero
+            ? 'items-start gap-2 sm:gap-3'
+            : 'items-stretch gap-0 rounded-full bg-white/90 backdrop-blur-md border border-purple-200/70 shadow-lg shadow-purple-950/10'
+        }`}
+      >
+        {/* Left Pill Half */}
+        <motion.div
+          layout
+          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+          className={`flex-1 min-w-0 min-h-[54px] px-3 sm:px-5 py-2 flex items-center justify-between gap-3 ${
+            pastHero
+              ? 'rounded-full bg-white/90 backdrop-blur-md border border-purple-200/70 shadow-lg shadow-purple-950/10'
+              : 'bg-transparent'
+          }`}
+        >
+          <div
+            className="flex items-center cursor-pointer select-none shrink-0 group"
+            onClick={() => setActiveTab('home')}
+          >
+            <img
+              src="/sece_logo/vyugam-logo.png"
+              alt="Sri Eshwar Vyugam AI 2027"
+              className="h-8 sm:h-10 w-auto object-contain shrink-0 group-hover:opacity-90 transition-opacity"
+            />
+          </div>
+
+          <nav className="hidden xl:flex items-center justify-end gap-4">
+            {leftTabs.map(renderNavButton)}
+          </nav>
+        </motion.div>
+
+        {/* Center Dynamic Island (animates in/out smoothly when scrolling past hero) */}
+        <AnimatePresence mode="popLayout">
+          {pastHero && renderDynamicIsland()}
+        </AnimatePresence>
+
+        {/* Right Pill Half */}
+        <motion.div
+          layout
+          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+          className={`flex-1 min-w-0 min-h-[54px] px-3 sm:px-5 py-2 flex items-center justify-end xl:justify-between gap-3 ${
+            pastHero
+              ? 'rounded-full bg-white/90 backdrop-blur-md border border-purple-200/70 shadow-lg shadow-purple-950/10'
+              : 'bg-transparent'
+          }`}
+        >
+          <nav className="hidden xl:flex items-center justify-start gap-4">
+            {rightTabs.map(renderNavButton)}
+          </nav>
+
+          {renderActions()}
+        </motion.div>
+      </motion.div>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 space-y-1 text-sm font-semibold text-slate-800">
+        <div className="xl:hidden mt-2 rounded-2xl bg-white/95 backdrop-blur-md border border-purple-200/70 shadow-xl px-4 py-3 space-y-1">
           {navTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
-                onClick={() => { setActiveTab(tab.id); setMobileMenuOpen(false); }}
-                className={`w-full text-left px-3 py-2.5 transition-colors cursor-pointer ${
-                  isActive 
-                    ? 'bg-purple-50 text-purple-900 font-bold' 
-                    : 'text-slate-700 hover:bg-slate-50 hover:text-purple-700'
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2.5 text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-purple-50 text-purple-950 font-bold'
+                    : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {tab.label}
               </button>
             );
           })}
-          {!isAuthenticated && (
-            <div className="pt-2 mt-2 border-t border-slate-100 flex items-center gap-2">
-              <button
-                onClick={() => { onOpenAuthModal('login'); setMobileMenuOpen(false); }}
-                className="flex-1 py-2.5 border border-purple-200 text-purple-900 font-semibold text-xs text-center hover:bg-purple-50 transition-colors cursor-pointer"
-              >
-                Log In
-              </button>
-              <button
-                onClick={() => { onOpenAuthModal('register'); setMobileMenuOpen(false); }}
-                className="flex-1 py-2.5 bg-gradient-to-r from-purple-700 to-indigo-700 text-white font-bold text-xs uppercase tracking-wider text-center cursor-pointer"
-              >
-                Register
-              </button>
-            </div>
-          )}
         </div>
       )}
-
     </header>
   );
 };
-
 export default Navbar;

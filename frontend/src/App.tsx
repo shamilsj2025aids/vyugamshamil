@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/common/Navbar';
 import { AnnouncementTicker } from './components/common/AnnouncementTicker';
 import { Footer } from './components/common/Footer';
 import { HeroSection } from './components/landing/HeroSection';
 import { AboutSection } from './components/landing/AboutSection';
+import { ScrollArrow } from './components/landing/ScrollArrow';
 import { ProcessFlowSection } from './components/landing/ProcessFlowSection';
 import { SectorsSection } from './components/landing/SectorsSection';
 import { StatsBanner } from './components/common/StatsBanner';
@@ -27,6 +28,7 @@ const ChatBotWidget = React.lazy(() => import('./components/common/ChatBotWidget
 const MainAppContent: React.FC = () => {
   const { isLoading: isAuthLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('home');
+  const heroAboutWrapperRef = useRef<HTMLDivElement>(null);
   const [authModalState, setAuthModalState] = useState<{ isOpen: boolean; mode: 'login' | 'register' }>({
     isOpen: false,
     mode: 'login'
@@ -223,10 +225,11 @@ const MainAppContent: React.FC = () => {
       case 'contact':
         return (
           <>
-            <HeroSection />
-
-
-            <AboutSection />
+            <div ref={heroAboutWrapperRef} className="relative">
+              <HeroSection />
+              <AboutSection />
+              <ScrollArrow wrapperRef={heroAboutWrapperRef} />
+            </div>
             <StatsBanner />
             <SectorsSection setActiveTab={handleTabChange} />
             <ProcessFlowSection />

@@ -17,7 +17,7 @@ export function ShaderGradientBackground({
     >
       <ShaderGradient
         animate={animate}
-        brightness={isHovered ? 1 : 0.9}
+        brightness={isHovered ? 0.95 : 0.9}
         cAzimuthAngle={180}
         cDistance={3.6}
         cPolarAngle={90}

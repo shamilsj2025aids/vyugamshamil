@@ -524,7 +524,7 @@ export function VaporCountdown({
       ref={rootRef}
       className={`relative inline-grid select-none ${className}`}
       style={{
-        gridTemplateColumns: `repeat(${numGroups}, auto)`,
+        gridTemplateColumns: `repeat(${numGroups}, minmax(0, 1fr))`,
         columnGap: "0.85em",
         rowGap: "0.5rem",
         fontSize: "clamp(2rem, 5vw, 3.25rem)",
@@ -547,7 +547,7 @@ export function VaporCountdown({
         labels.map((label) => (
           <span
             key={label}
-            className="text-center font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-current font-black"
+            className="text-center font-mono text-[9px] md:text-[10px] tracking-[0.25em] pl-[0.25em] text-current font-black"
           >
             {label}
           </span>

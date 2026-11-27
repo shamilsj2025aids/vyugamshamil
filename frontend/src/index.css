@@ -88,10 +88,16 @@
   }
 }
 
-h1, h2, h3, h4, h5, h6,
-h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
+h2, h3, h4, h5, h6,
+h2 *, h3 *, h4 *, h5 *, h6 * {
   font-family: 'BBH Bogle', sans-serif;
   font-weight: 400;
+}
+
+h1, h1 * {
+  font-family: "Space Grotesk", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
 }
 
 .vyugam-main-title,

@@ -282,7 +282,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
   );
 
   return (
-    <header className="fixed top-3 left-0 right-0 z-50 mx-auto w-[calc(100%-1.5rem)] max-w-[1440px]">
+    <header
+      className={`sticky top-0 z-50 w-full py-2.5 px-3 transition-colors duration-300 ${
+        pastHero ? 'bg-transparent pointer-events-none' : 'bg-white/95 backdrop-blur-md'
+      }`}
+    >
+      <div className="mx-auto w-full max-w-[1440px] pointer-events-auto">
       <motion.div
         layout
         transition={{ type: 'spring', stiffness: 280, damping: 28 }}
@@ -365,6 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
           })}
         </div>
       )}
+      </div>
     </header>
   );
 };

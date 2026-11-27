@@ -12,6 +12,7 @@ import { StatsBanner } from './components/common/StatsBanner';
 import { FAQSection } from './components/landing/FAQSection';
 import { ContactSection } from './components/landing/ContactSection';
 import { ScrollReveal } from './components/common/ScrollReveal';
+import { SpecialText } from './components/ui/special-text';
 import { useAuth } from './context/AuthContext';
 import { PencilLoader } from './components/ui/loader-1';
 import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from '@/components/ui/google-material-icons';
@@ -238,8 +239,9 @@ const MainAppContent: React.FC = () => {
             <section className="py-16 bg-gradient-to-b from-purple-50/50 via-white/55 to-purple-100/45 backdrop-blur-[2px] border-t border-purple-300/70">
               <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 space-y-10">
                 <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-2xl mx-auto space-y-3">
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-serif">
-                    Explore <span className="text-[#2e1065]">VyugamAI 2027</span>
+                  <h2 className="inline-flex flex-wrap items-baseline justify-center gap-3 sm:gap-5 text-3xl sm:text-4xl font-extrabold text-slate-900 font-serif">
+                    <span style={{ fontFamily: '"Momo Signature", cursive', fontWeight: 400 }}>Explore</span>
+                    <SpecialText inView once speed={28} className="text-[#7c3aed] font-extrabold tracking-wide">VYUGAM AI 2027</SpecialText>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500">
                     Browse dedicated event sections, guidelines, problem statements, and official helpdesk.

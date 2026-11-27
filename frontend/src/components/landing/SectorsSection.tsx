@@ -4,7 +4,6 @@ import {
   Factory,
   HeartPulse,
   Sprout,
-  Car,
   Bot,
   Coins,
   GraduationCap,
@@ -12,7 +11,7 @@ import {
   Cpu,
 } from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
-
+import { SpecialText } from '../ui/special-text';
 import { CoverflowCarousel, type CoverflowSlide } from '../ui/coverflow-carousel';
 
 interface SectorItem {
@@ -27,26 +26,8 @@ interface SectorItem {
 
 const SECTORS_DATA: SectorItem[] = [
   {
-    id: 'industry',
-    trackNum: 'TRACK 01',
-    name: 'Industry',
-    category: 'INDUSTRY 4.0',
-    focus: 'Smart factories, AI predictive maintenance, digital twins & industrial process automation.',
-    image: '/sectors/sector01_industry.jpg',
-    icon: Factory,
-  },
-  {
-    id: 'healthcare',
-    trackNum: 'TRACK 02',
-    name: 'Healthcare',
-    category: 'HEALTHCARE & MEDTECH',
-    focus: 'AI clinical diagnostics, medical imaging, precision health monitoring & patient care systems.',
-    image: '/sectors/sector02_healthcare.jpg',
-    icon: HeartPulse,
-  },
-  {
     id: 'agriculture',
-    trackNum: 'TRACK 03',
+    trackNum: 'TRACK 01',
     name: 'Agriculture',
     category: 'AGRITECH',
     focus: 'Precision crop analytics, smart irrigation, yield forecasting & automated farm intelligence.',
@@ -54,58 +35,67 @@ const SECTORS_DATA: SectorItem[] = [
     icon: Sprout,
   },
   {
-    id: 'automobile',
-    trackNum: 'TRACK 04',
-    name: 'Automobile',
-    category: 'AUTOMOTIVE & EV',
-    focus: 'Autonomous mobility, EV battery intelligence, ADAS safety & connected vehicle telemetry.',
-    image: '/sectors/sector04_automobile.jpg',
-    icon: Car,
+    id: 'healthcare',
+    trackNum: 'TRACK 02',
+    name: 'Health Care',
+    category: 'HEALTHCARE & MEDTECH',
+    focus: 'AI clinical diagnostics, medical imaging, precision health monitoring & patient care systems.',
+    image: '/sectors/sector02_healthcare.jpg',
+    icon: HeartPulse,
   },
   {
-    id: 'robotics-drones',
-    trackNum: 'TRACK 05',
-    name: 'Robotics and Drones',
-    category: 'AUTONOMOUS SYSTEMS',
-    focus: 'Autonomous UAV navigation, drone swarms, intelligent manipulators & field robotics.',
-    image: '/sectors/sector05_robotics_drones.jpg',
-    icon: Bot,
-  },
-  {
-    id: 'fintech',
-    trackNum: 'TRACK 06',
-    name: 'FinTech',
-    category: 'FINANCIAL TECHNOLOGY',
-    focus: 'AI fraud detection, algorithmic risk modeling, smart digital payments & financial inclusion.',
-    image: '/sectors/sector06_fintech.jpg',
+    id: 'digital-trust',
+    trackNum: 'TRACK 03',
+    name: 'Digital Trust and Security',
+    category: 'CYBERSECURITY & TRUST',
+    focus: 'AI fraud detection, privacy-preserving systems, deepfake defense & zero-trust security.',
+    image: '/sectors/track04_cybersecurity.jpg',
     icon: Coins,
   },
   {
-    id: 'edtech',
-    trackNum: 'TRACK 07',
-    name: 'EdTech',
-    category: 'EDUCATION TECHNOLOGY',
+    id: 'smart-automation',
+    trackNum: 'TRACK 04',
+    name: 'Smart Automation',
+    category: 'INTELLIGENT WORKFLOWS',
+    focus: 'Autonomous agents, intelligent process automation, predictive orchestration & edge AI.',
+    image: '/sectors/sector09_iot.jpg',
+    icon: Cpu,
+  },
+  {
+    id: 'smart-education',
+    trackNum: 'TRACK 05',
+    name: 'Smart Education',
+    category: 'EDTECH & LEARNING',
     focus: 'Adaptive AI tutoring, personalized learning analytics, skill assessment & interactive labs.',
     image: '/sectors/sector07_edtech.jpg',
     icon: GraduationCap,
   },
   {
-    id: 'smart-city',
-    trackNum: 'TRACK 08',
-    name: 'Smart City',
-    category: 'URBAN INTELLIGENCE',
-    focus: 'Intelligent traffic optimization, smart energy grids, waste management & civic safety.',
+    id: 'public-services',
+    trackNum: 'TRACK 06',
+    name: 'Public Services and Governance',
+    category: 'CIVICTECH & GOVERNANCE',
+    focus: 'Citizen grievance intelligence, smart urban infrastructure & transparent public service delivery.',
     image: '/sectors/sector08_smart_city.jpg',
     icon: Building2,
   },
   {
-    id: 'iot',
-    trackNum: 'TRACK 09',
-    name: 'IoT',
-    category: 'EDGE & SENSORS',
-    focus: 'Connected edge sensor meshes, TinyML embedded hardware, low-power telemetry & automation.',
-    image: '/sectors/sector09_iot.jpg',
-    icon: Cpu,
+    id: 'industry-5',
+    trackNum: 'TRACK 07',
+    name: 'Industry 5.0',
+    category: 'HUMAN-CENTRIC INDUSTRY',
+    focus: 'Human-robot collaboration, sustainable smart factories, digital twins & predictive maintenance.',
+    image: '/sectors/sector01_industry.jpg',
+    icon: Factory,
+  },
+  {
+    id: 'robotics-drones',
+    trackNum: 'TRACK 08',
+    name: 'Robotics and Drones',
+    category: 'AUTONOMOUS SYSTEMS',
+    focus: 'Autonomous UAV navigation, drone swarms, intelligent manipulators & field robotics.',
+    image: '/sectors/sector05_robotics_drones.jpg',
+    icon: Bot,
   },
 ];
 
@@ -135,8 +125,9 @@ export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) 
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
         <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-3xl mx-auto space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight font-sans">
-            Innovation <span className="bg-gradient-to-r from-purple-700 via-fuchsia-600 to-pink-600 bg-clip-text text-transparent">Sectors</span>
+          <h2 className="inline-flex flex-wrap items-baseline justify-center gap-3 sm:gap-5 text-3xl sm:text-5xl font-black text-slate-900 tracking-tight font-sans">
+            <span style={{ fontFamily: '"Momo Signature", cursive', fontWeight: 400 }}>Innovation</span>
+            <SpecialText inView once speed={28} className="text-[#7c3aed] font-extrabold tracking-wide">SECTORS</SpecialText>
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-600 font-sans max-w-xl mx-auto">

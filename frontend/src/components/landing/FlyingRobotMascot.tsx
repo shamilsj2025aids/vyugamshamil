@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, MessageSquare, Volume2, RotateCcw, ArrowRight } from 'lucide-react';
+import { Sparkles, MessageSquare, Volume2, RotateCcw, ArrowRight } from '@/components/ui/google-material-icons';
 
 export type MascotFlightState =
   | 'start_left'        // 1. Initialized on left side, ready to launch

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronUp } from 'lucide-react';
+import { ChevronUp } from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 
 export const AboutSection: React.FC = () => {

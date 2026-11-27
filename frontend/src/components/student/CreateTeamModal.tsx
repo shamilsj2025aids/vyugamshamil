@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Users, AlertCircle, LogIn, CheckCircle2 } from 'lucide-react';
+import { X, Users, AlertCircle, LogIn, CheckCircle2 } from '@/components/ui/google-material-icons';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
 

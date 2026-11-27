@@ -10,12 +10,10 @@ import { SectorsSection } from './components/landing/SectorsSection';
 import { StatsBanner } from './components/common/StatsBanner';
 import { FAQSection } from './components/landing/FAQSection';
 import { ContactSection } from './components/landing/ContactSection';
-import CursorMultifollow from './components/ui/motion-cursor-multifollow';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import { useAuth } from './context/AuthContext';
 import { PencilLoader } from './components/ui/loader-1';
-import { IntroVideoModal } from './components/common/IntroVideoModal';
-import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from 'lucide-react';
+import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from '@/components/ui/google-material-icons';
 
 // Lazy loaded dynamic modules to keep the initial landing page bundle ultra-light and lightning fast
 const ProblemList = React.lazy(() => import('./components/problems/ProblemList').then(m => ({ default: m.ProblemList })));
@@ -29,10 +27,6 @@ const ChatBotWidget = React.lazy(() => import('./components/common/ChatBotWidget
 const MainAppContent: React.FC = () => {
   const { isLoading: isAuthLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [showIntroVideo, setShowIntroVideo] = useState<boolean>(() => {
-    const hash = window.location.hash.replace('#', '');
-    return !hash || hash === 'home';
-  });
   const [authModalState, setAuthModalState] = useState<{ isOpen: boolean; mode: 'login' | 'register' }>({
     isOpen: false,
     mode: 'login'
@@ -229,11 +223,7 @@ const MainAppContent: React.FC = () => {
       case 'contact':
         return (
           <>
-            <HeroSection
-              setActiveTab={handleTabChange}
-              onOpenAuthModal={handleOpenAuthModal}
-              launchReady={!showIntroVideo}
-            />
+            <HeroSection />
 
 
             <AboutSection />
@@ -340,12 +330,7 @@ const MainAppContent: React.FC = () => {
 
       default:
         return (
-          <HeroSection
-            setActiveTab={handleTabChange}
-            onOpenAuthModal={handleOpenAuthModal}
-            onWatchIntro={() => setShowIntroVideo(true)}
-            launchReady={!showIntroVideo}
-          />
+          <HeroSection />
         );
     }
   };
@@ -357,19 +342,6 @@ const MainAppContent: React.FC = () => {
         aria-hidden="true"
         className="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_60%_at_15%_15%,rgba(168,85,247,0.16),transparent_65%),radial-gradient(ellipse_75%_60%_at_85%_85%,rgba(109,21,194,0.14),transparent_65%)]"
       />
-
-      {/* Startup Intro Video Experience (Loaded eagerly for instant startup) */}
-      {showIntroVideo && (
-        <IntroVideoModal
-          isOpen={showIntroVideo}
-          onClose={() => {
-            setShowIntroVideo(false);
-            sessionStorage.setItem('vyugam_intro_shown', 'true');
-          }}
-        />
-      )}
-
-      <CursorMultifollow global />
 
       <AnnouncementTicker />
 

@@ -7,7 +7,7 @@ import { ProblemsComingSoon } from './ProblemsComingSoon';
 import { PROBLEMS_RELEASED } from '../../config/hackathon';
 import { apiClient } from '../../api/client';
 import { PencilLoader } from '../ui/loader-1';
-import { FileSearch } from 'lucide-react';
+import { FileSearch } from '@/components/ui/google-material-icons';
 
 interface ProblemListProps {
   setActiveTab?: (tab: string) => void;

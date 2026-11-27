@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Calendar, CheckCircle2, Award, Layers } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Award, Layers } from '@/components/ui/google-material-icons';
 import { apiClient } from '../api/client';
 import { ProcessFlowSection } from '../components/landing/ProcessFlowSection';
 
@@ -129,7 +129,7 @@ export const ProcessPage: React.FC<ProcessPageProps> = ({ setActiveTab, onOpenAu
                       </span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-none ${
                         item.status === 'Active'
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse'
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           : 'bg-slate-200 text-slate-700'
                       }`}>
                         {item.status}

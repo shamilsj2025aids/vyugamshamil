@@ -3,7 +3,7 @@ import { apiClient } from '../../api/client';
 import type { LiveStats } from '../../types';
 import { CountingNumber } from '@/components/ui/counting-number';
 import { ScrollReveal } from './ScrollReveal';
-import { Users, FolderKanban, Cpu, Trophy } from 'lucide-react';
+import { Users, FolderKanban, Cpu, Trophy } from '@/components/ui/google-material-icons';
 
 export const StatsBanner: React.FC = () => {
   const [stats, setStats] = useState<LiveStats>({
@@ -35,8 +35,7 @@ export const StatsBanner: React.FC = () => {
       icon: Users,
       iconColor: 'text-violet-600',
       iconBg: 'bg-violet-50 border-violet-100/80',
-      accentGlow: 'group-hover:shadow-violet-500/10 group-hover:border-violet-300',
-      tag: 'Registered'
+      accentGlow: 'group-hover:shadow-violet-500/10 group-hover:border-violet-300'
     },
     { 
       label: 'REGISTERED TEAMS', 
@@ -47,8 +46,7 @@ export const StatsBanner: React.FC = () => {
       icon: FolderKanban,
       iconColor: 'text-indigo-600',
       iconBg: 'bg-indigo-50 border-indigo-100/80',
-      accentGlow: 'group-hover:shadow-indigo-500/10 group-hover:border-indigo-300',
-      tag: 'Teams Formed'
+      accentGlow: 'group-hover:shadow-indigo-500/10 group-hover:border-indigo-300'
     },
     { 
       label: 'PROBLEM TRACKS', 
@@ -59,8 +57,7 @@ export const StatsBanner: React.FC = () => {
       icon: Cpu,
       iconColor: 'text-sky-600',
       iconBg: 'bg-sky-50 border-sky-100/80',
-      accentGlow: 'group-hover:shadow-sky-500/10 group-hover:border-sky-300',
-      tag: 'Challenge Tracks'
+      accentGlow: 'group-hover:shadow-sky-500/10 group-hover:border-sky-300'
     },
     { 
       label: 'TOTAL PRIZE POOL', 
@@ -71,8 +68,7 @@ export const StatsBanner: React.FC = () => {
       icon: Trophy,
       iconColor: 'text-amber-600',
       iconBg: 'bg-amber-50 border-amber-100/80',
-      accentGlow: 'group-hover:shadow-amber-500/10 group-hover:border-amber-300',
-      tag: 'Cash Rewards'
+      accentGlow: 'group-hover:shadow-amber-500/10 group-hover:border-amber-300'
     },
   ];
 
@@ -99,18 +95,9 @@ export const StatsBanner: React.FC = () => {
                   {/* Subtle hover gradient blob */}
                   <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full bg-purple-500/5 group-hover:bg-purple-500/10 blur-xl transition-all duration-500 pointer-events-none" />
 
-                  {/* Card Header: Icon & Live Badge */}
-                  <div className="flex items-center justify-between relative z-10">
+                  <div className="flex items-center relative z-10">
                     <div className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-transform duration-300 group-hover:scale-105 shadow-xs ${item.iconBg}`}>
                       <IconComponent className={`w-6 h-6 ${item.iconColor}`} />
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-none text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-300 group-hover:bg-purple-50 group-hover:text-purple-800 group-hover:border-purple-300 transition-colors">
-                      <span className="relative flex h-2 w-2 items-center justify-center">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                      </span>
-                      <span>{item.tag}</span>
                     </div>
                   </div>
 

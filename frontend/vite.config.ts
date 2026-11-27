@@ -40,9 +40,6 @@ export default defineConfig({
             if (id.includes('framer-motion') || id.includes('motion') || id.includes('gsap')) {
               return 'vendor-animation';
             }
-            if (id.includes('lucide-react') || id.includes('react-icons')) {
-              return 'vendor-icons';
-            }
             if (id.includes('@supabase')) {
               return 'vendor-supabase';
             }

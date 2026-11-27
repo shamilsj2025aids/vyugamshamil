@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building, Layers, ArrowRight } from 'lucide-react';
+import { Building, Layers, ArrowRight } from '@/components/ui/google-material-icons';
 import type { ProblemStatement } from '../../types';
 
 interface ProblemCardProps {

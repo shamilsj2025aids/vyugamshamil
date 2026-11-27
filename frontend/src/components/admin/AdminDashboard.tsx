@@ -18,7 +18,7 @@ import {
   Shield,
   Lock,
   User,
-} from 'lucide-react';
+} from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';
@@ -480,7 +480,6 @@ export const AdminDashboard: React.FC = () => {
               Admin Control Center
             </span>
             <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-none flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Supabase Live Sync Active</span>
             </span>
           </div>

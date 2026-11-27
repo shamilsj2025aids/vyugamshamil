@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle, MessageSquare } from '@/components/ui/google-material-icons';
 import { apiClient } from '../api/client';
 
 interface ContactPageProps {

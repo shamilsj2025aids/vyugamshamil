@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, FileText, Plus } from 'lucide-react';
+import { Users, FileText, Plus } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';

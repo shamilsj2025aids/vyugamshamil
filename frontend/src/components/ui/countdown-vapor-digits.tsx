@@ -547,7 +547,7 @@ export function VaporCountdown({
         labels.map((label) => (
           <span
             key={label}
-            className="text-center font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-[#0a2540] font-black"
+            className="text-center font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-current font-black"
           >
             {label}
           </span>

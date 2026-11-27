@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/ui/google-material-icons';
 import { getPasswordChecks } from '../../utils/passwordValidation';
 
 interface PasswordStrengthMeterProps {

@@ -8,10 +8,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['"Playfair Display"', '"DM Serif Display"', 'Georgia', 'Cambria', 'serif'],
-        display: ['"Playfair Display"', '"DM Serif Display"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        serif: ['"BBH Bogle"', 'sans-serif'],
+        display: ['"BBH Bogle"', 'sans-serif'],
+        sans: ['"DM Sans"', 'sans-serif'],
+        mono: ['"DM Sans"', 'sans-serif'],
       },
       colors: {
         brand: {

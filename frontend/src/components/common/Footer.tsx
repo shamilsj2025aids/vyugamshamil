@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Award, UserCheck, Users } from 'lucide-react';
+import { MapPin, Award, UserCheck, Users } from '@/components/ui/google-material-icons';
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;

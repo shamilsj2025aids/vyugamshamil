@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { Lock } from 'lucide-react';
+import { Lock } from '@/components/ui/google-material-icons';
 
 interface ProblemsComingSoonProps {
   onNavigate?: (tab: string) => void;

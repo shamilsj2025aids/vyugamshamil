@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Minus, HelpCircle } from 'lucide-react';
+import { Plus, Minus, HelpCircle } from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 
 interface FAQSectionProps {

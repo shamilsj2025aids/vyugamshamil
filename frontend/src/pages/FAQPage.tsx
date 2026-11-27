@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Minus, HelpCircle, MessageSquare, ArrowRight, Search } from 'lucide-react';
+import { Plus, Minus, HelpCircle, MessageSquare, ArrowRight, Search } from '@/components/ui/google-material-icons';
 import { apiClient } from '../api/client';
 
 interface FAQPageProps {

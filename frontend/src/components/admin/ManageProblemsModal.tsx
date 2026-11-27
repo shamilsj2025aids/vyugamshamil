@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, PlusCircle } from 'lucide-react';
+import { X, PlusCircle } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 
 interface ManageProblemsModalProps {

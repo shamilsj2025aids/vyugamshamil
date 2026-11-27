@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Building, Layers, Target, ExternalLink, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Building, Layers, Target, ExternalLink, CheckCircle, AlertCircle } from '@/components/ui/google-material-icons';
 import type { ProblemStatement } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';

@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Volume2, VolumeX, SkipForward } from 'lucide-react';
+import { Volume2, VolumeX, SkipForward } from '@/components/ui/google-material-icons';
 
 interface IntroVideoModalProps {
   isOpen: boolean;

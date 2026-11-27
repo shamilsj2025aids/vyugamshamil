@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle, MessageSquare } from 'lucide-react';
+import { Send, CheckCircle, MessageSquare } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import { ScrollReveal } from '../common/ScrollReveal';
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@/components/ui/google-material-icons';
 import { useAuth } from '../../context/AuthContext';
 import { HACKATHON_DEPARTMENTS } from '../../config/hackathon';
 import { validateStrongPassword } from '../../utils/passwordValidation';

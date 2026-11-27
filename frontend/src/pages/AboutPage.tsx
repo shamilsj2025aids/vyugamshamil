@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Brain, Users, Trophy, Target, Compass, Building2 } from 'lucide-react';
+import { ArrowRight, Brain, Users, Trophy, Target, Compass, Building2 } from '@/components/ui/google-material-icons';
 import { apiClient } from '../api/client';
 import { StatsBanner } from '../components/common/StatsBanner';
 

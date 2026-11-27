@@ -10,7 +10,7 @@ import {
   GraduationCap,
   Building2,
   Cpu,
-} from 'lucide-react';
+} from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 
 import { CoverflowCarousel, type CoverflowSlide } from '../ui/coverflow-carousel';

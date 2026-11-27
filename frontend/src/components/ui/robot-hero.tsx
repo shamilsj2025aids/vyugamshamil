@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { PiShoppingBagBold } from "react-icons/pi";
+import { ShoppingBag } from "@/components/ui/google-material-icons";
 
 class HeartCurve extends THREE.Curve<THREE.Vector3> {
   constructor() {
@@ -799,7 +799,7 @@ function AntennaNavbar({
               className="px-5 sm:px-7 py-2.5 rounded-full bg-[#00ffc6] text-black text-xs sm:text-sm font-black hover:bg-[#00e5b2] transition-colors flex items-center gap-2 shadow-[0_0_20px_rgba(0,255,198,0.4)]"
             >
               {ctaText}
-              <PiShoppingBagBold size={18} />
+              <ShoppingBag size={18} />
             </button>
           </div>
         </div>

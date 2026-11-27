@@ -87,7 +87,7 @@ const PRESETS: Record<SlatPreset, SlatPalette> = {
   cobalt: { background: "#1d3bd1", ink: "#f3efe6", accent: "#ffcd3c" },
 }
 
-const MONO_STACK = '"JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace'
+const DEFAULT_FONT_STACK = "'DM Sans', sans-serif"
 
 const ROWS = 7
 const BLINDS = 8
@@ -402,7 +402,7 @@ export default function SlatCountPreloader({
   stepMs = 720,
   interactive = true,
   exit = "blinds",
-  fontFamily = MONO_STACK,
+  fontFamily = DEFAULT_FONT_STACK,
   height = "100svh",
   onComplete,
   className = "",

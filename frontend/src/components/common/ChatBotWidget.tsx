@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, RotateCcw } from 'lucide-react';
+import { Bot, X, Send, RotateCcw } from '@/components/ui/google-material-icons';
 import { PROBLEMS_RELEASED } from '../../config/hackathon';
 
 interface Message {
@@ -215,7 +215,6 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
             <div className="flex items-center gap-2.5">
               <div className="relative w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
                 <Bot className="w-4 h-4 text-purple-200" />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#2e1065] rounded-full" />
               </div>
               <div>
                 <div className="font-serif text-sm font-bold tracking-wide flex items-center gap-1.5">
@@ -360,7 +359,6 @@ export const ChatBotWidget: React.FC<ChatBotWidgetProps> = ({ setActiveTab, onOp
           ) : (
             <>
               <Bot className="w-6 h-6 sm:w-7 sm:h-7 text-purple-200 group-hover:text-white transition-colors" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#2e1065] animate-pulse" />
             </>
           )}
         </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, FileText, Video, Link, CheckCircle, Code2 } from 'lucide-react';
+import { Send, FileText, Video, Link, CheckCircle, Code2 } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import type { Submission } from '../../types';
 

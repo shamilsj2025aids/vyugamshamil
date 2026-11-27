@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserCheck, GraduationCap, Sparkles } from 'lucide-react';
+import { UserCheck, GraduationCap, Sparkles } from '@/components/ui/google-material-icons';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types';
 

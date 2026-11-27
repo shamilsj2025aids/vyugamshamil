@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, ArrowLeft, CheckCircle, AlertCircle, Mail, User, Lock, ArrowRight, Phone } from 'lucide-react';
+import { Eye, EyeOff, ArrowLeft, CheckCircle, AlertCircle, Mail, User, Lock, ArrowRight, Phone } from '@/components/ui/google-material-icons';
 import { useAuth } from '../../context/AuthContext';
 import { HACKATHON_DEPARTMENTS } from '../../config/hackathon';
 import { validateStrongPassword } from '../../utils/passwordValidation';

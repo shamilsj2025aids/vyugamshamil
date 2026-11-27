@@ -1,5 +1,5 @@
 import { LimelightNav } from "@/components/ui/limelight-nav";
-import { Home, Bookmark, PlusCircle, User, Settings } from 'lucide-react';
+import { Home, Bookmark, PlusCircle, User, Settings } from '@/components/ui/google-material-icons';
 
 const customNavItems = [
   { id: 'home', icon: <Home />, label: 'Home', onClick: () => console.log('Home Clicked!') },

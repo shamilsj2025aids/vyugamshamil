@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Filter, RefreshCw, X } from 'lucide-react';
+import { Search, Filter, RefreshCw, X } from '@/components/ui/google-material-icons';
 
 interface ProblemFilterProps {
   search: string;

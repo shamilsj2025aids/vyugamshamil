@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Award, UserCheck, Users } from '@/components/ui/google-material-icons';
+import { STUDENT_COORDINATORS } from '../../config/contact';
 
 interface FooterProps {
   setActiveTab: (tab: string) => void;
@@ -161,24 +162,17 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
               <span>Student Coordinators</span>
             </h4>
             <ul className="space-y-1.5 text-sm text-slate-300 font-medium">
-              <li className="flex items-center justify-between gap-2 flex-wrap">
-                <span>Kungumapriyaa M</span>
-                <a
-                  href="tel:7867896369"
-                  className="font-mono text-xs text-purple-300 hover:text-white hover:underline transition-colors"
-                >
-                  7867896369
-                </a>
-              </li>
-              <li className="flex items-center justify-between gap-2 flex-wrap">
-                <span>Vignesh R</span>
-                <a
-                  href="tel:9626972193"
-                  className="font-mono text-xs text-purple-300 hover:text-white hover:underline transition-colors"
-                >
-                  9626972193
-                </a>
-              </li>
+              {STUDENT_COORDINATORS.map(({ name, phone }) => (
+                <li key={phone} className="flex items-center justify-between gap-2 flex-wrap">
+                  <span>{name}</span>
+                  <a
+                    href={`tel:${phone}`}
+                    className="font-mono text-xs text-purple-300 hover:text-white hover:underline transition-colors"
+                  >
+                    {phone}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

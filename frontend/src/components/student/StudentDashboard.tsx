@@ -3,10 +3,11 @@ import { Users, FileText, Plus } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';
-import { PROBLEMS_RELEASED } from '../../config/hackathon';
 import type { Team } from '../../types';
 import { CreateTeamModal } from './CreateTeamModal';
 import { IdeaSubmissionForm } from './IdeaSubmissionForm';
+import { TeamTicket } from './TeamTicket';
+import { LanyardRail, TeamMemberIdCard } from './TeamMemberIdCard';
 
 export const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -167,69 +168,11 @@ export const StudentDashboard: React.FC = () => {
   return (
     <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       
-      {/* Top Banner */}
-      <div className="bg-white p-6 sm:p-7 rounded-none border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="space-y-2 relative z-10">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-purple-700 bg-purple-50 border border-purple-200 px-3 py-1 rounded-none uppercase">
-              Team Portal
-            </span>
-            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-none">
-              Status: {teamData?.status?.toUpperCase()}
-            </span>
-          </div>
-
-          <div className="pt-0.5 space-y-0.5">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-sans font-bold text-slate-800 tracking-tight flex flex-wrap items-baseline gap-2.5">
-              <span>Hello,</span>
-              <span className="font-serif italic font-normal tracking-tight vyugam-shimmer-text text-3xl sm:text-4xl md:text-5xl">
-                {leaderDisplayName}
-              </span>
-            </h1>
-            <h2 className="text-xl md:text-2xl font-black text-[#2e1065] font-sans">
-              Team {teamData?.name}
-            </h2>
-          </div>
-
-          <p className="text-xs text-slate-500 font-medium flex items-center gap-2">
-            <span>Sri Eshwar College of Engineering</span>
-            <span>&bull;</span>
-            <span>Track: <strong className="text-slate-800">{teamData?.track}</strong></span>
-          </p>
-        </div>
-
-        {/* Selected Problem Statement Indicator */}
-        <div
-          onClick={() => {
-            window.location.hash = '#problems';
-          }}
-          className="bg-slate-50 hover:bg-blue-50/50 p-4 rounded-2xl border border-slate-200 hover:border-blue-300 max-w-md w-full relative z-10 cursor-pointer transition-all group"
-          title={PROBLEMS_RELEASED ? 'Click to browse or change Problem Statement' : 'Problem statements will open soon'}
-        >
-          <div className="text-[11px] uppercase font-bold text-slate-500 mb-1 flex items-center justify-between">
-            <span>Selected Problem Statement</span>
-            <span
-              className={`font-mono font-bold px-2 py-0.5 rounded ${
-                teamData?.problem_statement_id
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : !PROBLEMS_RELEASED
-                  ? 'bg-purple-50 text-[#2e1065] border border-purple-200'
-                  : 'text-[#1755a7]'
-              }`}
-            >
-              {teamData?.problem_statement_id || (PROBLEMS_RELEASED ? 'Select PS →' : 'Opening Soon')}
-            </span>
-          </div>
-          <p className="text-xs font-semibold text-slate-800 group-hover:text-[#1755a7] truncate transition-colors">
-            {teamData?.problem_title ||
-              (PROBLEMS_RELEASED
-                ? 'No problem statement selected yet. Click here to lock one.'
-                : 'Problem statements will open soon. Complete your team roster meanwhile.')}
-          </p>
-        </div>
-      </div>
+      <TeamTicket
+        teamName={teamData?.name || 'Your Team'}
+        leaderName={leaderDisplayName}
+        department={user?.department || 'Department of AI & DS'}
+      />
 
       {/* Sub Tabs */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 pb-2">
@@ -257,30 +200,20 @@ export const StudentDashboard: React.FC = () => {
       {/* Tab Content 1: Roster */}
       {activeSubTab === 'roster' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <LanyardRail className="lg:block" />
             {teamData?.members.map((m, idx) => (
-              <div key={m.id || idx} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 relative shadow-xs">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#1755a7] font-bold text-xs">
-                      #{idx + 1}
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-[#0a2540]">{m.name}</h4>
-                      <p className="text-[11px] text-slate-500">{m.email}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]">
-                  <div>
-                    <span className="text-slate-500">Role:</span> <strong className="text-slate-800">{m.role_in_team}</strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Gender:</span> <strong className="text-slate-800">{m.gender}</strong>
-                  </div>
-                </div>
-              </div>
+              <TeamMemberIdCard
+                key={m.id || idx}
+                index={idx}
+                memberNumber={idx + 1}
+                name={m.name}
+                role={m.role_in_team}
+                email={m.email}
+                editable={false}
+                gender={m.gender}
+                railMode="shared-lg"
+              />
             ))}
           </div>
         </div>

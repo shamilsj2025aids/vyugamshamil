@@ -13,6 +13,7 @@ export interface CoverflowSlide {
   alt: string;
   title?: string;
   subtitle?: string;
+  description?: string;
   meta?: { label: string; value: string }[];
 }
 
@@ -34,6 +35,8 @@ export interface CoverflowCarouselProps {
   gap?: number;
   loop?: boolean;
   showCaption?: boolean;
+  showCardOverlay?: boolean;
+  captionTitleStyle?: React.CSSProperties;
   showPagination?: boolean;
   showNavigation?: boolean;
   /** Names the carousel for assistive tech. */
@@ -53,6 +56,8 @@ export function CoverflowCarousel({
   gap = 0.05,
   loop = true,
   showCaption = false,
+  showCardOverlay = true,
+  captionTitleStyle,
   showPagination = false,
   showNavigation = false,
   label = "Cover carousel",
@@ -311,25 +316,29 @@ export function CoverflowCarousel({
                 {/* Subtle dark gradient overlay for crystal clear contrast */}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent pointer-events-none" />
 
-                {/* In-Card Track Pill Badge */}
-                {slide.meta?.find((m) => m.label === "Track") && (
-                  <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-purple-400/40 shadow-xs pointer-events-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
-                    <span className="font-mono text-[10px] font-black text-purple-200 tracking-wider uppercase">
-                      {slide.meta.find((m) => m.label === "Track")?.value}
-                    </span>
-                  </div>
-                )}
+                {showCardOverlay && (
+                  <>
+                    {/* In-Card Track Pill Badge */}
+                    {slide.meta?.find((m) => m.label === "Track") && (
+                      <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-purple-400/40 shadow-xs pointer-events-none">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+                        <span className="font-mono text-[10px] font-black text-purple-200 tracking-wider uppercase">
+                          {slide.meta.find((m) => m.label === "Track")?.value}
+                        </span>
+                      </div>
+                    )}
 
-                {/* In-Card Category & Title */}
-                <div className="absolute bottom-3 left-3 right-3 z-10 pointer-events-none text-left">
-                  <p className="font-mono text-[9px] font-bold text-purple-300 tracking-wider uppercase drop-shadow-sm">
-                    {slide.meta?.find((m) => m.label === "Category")?.value || slide.subtitle}
-                  </p>
-                  <p className="font-sans text-xs sm:text-sm font-black text-white leading-tight tracking-tight drop-shadow-md truncate">
-                    {slide.title}
-                  </p>
-                </div>
+                    {/* In-Card Category & Title */}
+                    <div className="absolute bottom-3 left-3 right-3 z-10 pointer-events-none text-left">
+                      <p className="font-mono text-[9px] font-bold text-purple-300 tracking-wider uppercase drop-shadow-sm">
+                        {slide.meta?.find((m) => m.label === "Category")?.value || slide.subtitle}
+                      </p>
+                      <p className="font-sans text-xs sm:text-sm font-black text-white leading-tight tracking-tight drop-shadow-md truncate">
+                        {slide.title}
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -362,9 +371,20 @@ export function CoverflowCarousel({
           key={selected}
           className="mt-2 flex flex-col items-center px-6 duration-300 animate-in fade-in"
         >
-          <p className="text-[15px] font-semibold tracking-tight text-foreground">
+          <p
+            className="text-[15px] font-semibold tracking-tight text-foreground"
+            style={captionTitleStyle}
+          >
             {active.title}
           </p>
+          {active.description && (
+            <p
+              className="mt-1 w-full truncate whitespace-nowrap px-4 text-center text-[13px] text-muted-foreground"
+              title={active.description}
+            >
+              {active.description}
+            </p>
+          )}
           {active.subtitle && (
             <p className="mt-1 text-[13px] text-muted-foreground">
               {active.subtitle}

@@ -1,101 +1,64 @@
 import React from 'react';
-import {
-  ArrowRight,
-  Factory,
-  HeartPulse,
-  Sprout,
-  Bot,
-  Coins,
-  GraduationCap,
-  Building2,
-  Cpu,
-} from '@/components/ui/google-material-icons';
+import { ArrowRight } from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { SpecialText } from '../ui/special-text';
 import { CoverflowCarousel, type CoverflowSlide } from '../ui/coverflow-carousel';
 
 interface SectorItem {
   id: string;
-  trackNum: string;
   name: string;
-  category: string;
-  focus: string;
+  description: string;
   image: string;
-  icon: React.ComponentType<{ className?: string }>;
 }
 
 const SECTORS_DATA: SectorItem[] = [
   {
     id: 'agriculture',
-    trackNum: 'TRACK 01',
     name: 'Agriculture',
-    category: 'AGRITECH',
-    focus: 'Precision crop analytics, smart irrigation, yield forecasting & automated farm intelligence.',
-    image: '/sectors/sector03_agriculture.jpg',
-    icon: Sprout,
+    description: 'Smarter farming with data-driven insights.',
+    image: '/sectors/vyugam-pix/agriculture.jpg',
   },
   {
     id: 'healthcare',
-    trackNum: 'TRACK 02',
     name: 'Health Care',
-    category: 'HEALTHCARE & MEDTECH',
-    focus: 'AI clinical diagnostics, medical imaging, precision health monitoring & patient care systems.',
-    image: '/sectors/sector02_healthcare.jpg',
-    icon: HeartPulse,
+    description: 'AI-powered diagnostics and personalized care.',
+    image: '/sectors/vyugam-pix/healthcare.jpg',
   },
   {
     id: 'digital-trust',
-    trackNum: 'TRACK 03',
     name: 'Digital Trust and Security',
-    category: 'CYBERSECURITY & TRUST',
-    focus: 'AI fraud detection, privacy-preserving systems, deepfake defense & zero-trust security.',
-    image: '/sectors/track04_cybersecurity.jpg',
-    icon: Coins,
+    description: 'Protecting data, privacy, and digital services.',
+    image: '/sectors/vyugam-pix/digital-trust-and-security.jpg',
   },
   {
     id: 'smart-automation',
-    trackNum: 'TRACK 04',
     name: 'Smart Automation',
-    category: 'INTELLIGENT WORKFLOWS',
-    focus: 'Autonomous agents, intelligent process automation, predictive orchestration & edge AI.',
-    image: '/sectors/sector09_iot.jpg',
-    icon: Cpu,
+    description: 'Intelligent workflows that adapt and scale.',
+    image: '/sectors/vyugam-pix/smart-automation.jpg',
   },
   {
     id: 'smart-education',
-    trackNum: 'TRACK 05',
     name: 'Smart Education',
-    category: 'EDTECH & LEARNING',
-    focus: 'Adaptive AI tutoring, personalized learning analytics, skill assessment & interactive labs.',
-    image: '/sectors/sector07_edtech.jpg',
-    icon: GraduationCap,
+    description: 'Personalized learning for every learner.',
+    image: '/sectors/vyugam-pix/smart-education.jpg',
   },
   {
     id: 'public-services',
-    trackNum: 'TRACK 06',
     name: 'Public Services and Governance',
-    category: 'CIVICTECH & GOVERNANCE',
-    focus: 'Citizen grievance intelligence, smart urban infrastructure & transparent public service delivery.',
-    image: '/sectors/sector08_smart_city.jpg',
-    icon: Building2,
+    description: 'Simpler, smarter services for every community.',
+    image: '/sectors/vyugam-pix/public-services-and-governance.jpg',
   },
   {
     id: 'industry-5',
-    trackNum: 'TRACK 07',
     name: 'Industry 5.0',
-    category: 'HUMAN-CENTRIC INDUSTRY',
-    focus: 'Human-robot collaboration, sustainable smart factories, digital twins & predictive maintenance.',
-    image: '/sectors/sector01_industry.jpg',
-    icon: Factory,
+    description: 'Human-centered, sustainable smart manufacturing.',
+    image: '/sectors/vyugam-pix/industry-5-0.jpg',
   },
   {
     id: 'robotics-drones',
-    trackNum: 'TRACK 08',
     name: 'Robotics and Drones',
-    category: 'AUTONOMOUS SYSTEMS',
-    focus: 'Autonomous UAV navigation, drone swarms, intelligent manipulators & field robotics.',
-    image: '/sectors/sector05_robotics_drones.jpg',
-    icon: Bot,
+    description: 'Autonomous machines for real-world challenges.',
+    image: '/sectors/vyugam-pix/robotics-and-drones.jpg',
   },
 ];
 
@@ -103,12 +66,7 @@ const SECTOR_SLIDES: CoverflowSlide[] = SECTORS_DATA.map((sector) => ({
   src: sector.image,
   alt: sector.name,
   title: sector.name,
-  subtitle: `${sector.trackNum} • ${sector.category}`,
-  meta: [
-    { label: "Track", value: sector.trackNum },
-    { label: "Category", value: sector.category },
-    { label: "Focus", value: sector.focus },
-  ],
+  description: sector.description,
 }));
 
 interface SectorsSectionProps {
@@ -149,7 +107,14 @@ export const SectorsSection: React.FC<SectorsSectionProps> = ({ setActiveTab }) 
           showCaption={true}
           showNavigation={true}
           showPagination={true}
-          cardClassName="border-2 border-purple-200/90 shadow-2xl hover:border-[#6D15C2] transition-colors"
+          showCardOverlay={false}
+          captionTitleStyle={{
+            fontFamily: '"BBH Bogle", sans-serif',
+            fontSize: '18px',
+            fontWeight: 400,
+            marginTop: '12px',
+          }}
+          cardClassName="rounded-[14px] border border-purple-200/70 shadow-2xl"
         />
 
         {/* CTA Button to Explore Track Problems */}

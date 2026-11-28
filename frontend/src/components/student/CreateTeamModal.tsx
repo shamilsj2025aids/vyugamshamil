@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Users, AlertCircle, LogIn, CheckCircle2 } from '@/components/ui/google-material-icons';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
+import { LanyardRail, TeamMemberIdCard } from './TeamMemberIdCard';
 
 interface CreateTeamModalProps {
   isOpen: boolean;
@@ -126,8 +128,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="bg-white border border-slate-200 rounded-none max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
         
         {/* Header */}
@@ -233,68 +235,24 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                 </h4>
               </div>
 
-              {members.map((m, idx) => (
-                <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-none space-y-2 relative">
-                  <div className="flex items-center justify-between text-slate-800 font-bold text-xs">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-purple-600" />
-                      <span>Student Member #{idx + 2} of 4</span>
-                    </span>
-                    <span className="text-[10px] font-mono text-purple-700 bg-purple-100/60 px-2 py-0.5">
-                      Required
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                      <input
-                        type="text"
-                        placeholder="Full Name *"
-                        required
-                        value={m.name}
-                        onChange={(e) => handleMemberChange(idx, 'name', e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-none px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
-                      />
-                    </div>
-                    <div>
-                      <input
-                        type="email"
-                        placeholder="Student Email (@sece.ac.in) *"
-                        required
-                        value={m.email}
-                        onChange={(e) => handleMemberChange(idx, 'email', e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-none px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
-                    <input
-                      type="text"
-                      placeholder="Role (e.g. AI Dev, Fullstack)"
-                      value={m.role_in_team}
-                      onChange={(e) => handleMemberChange(idx, 'role_in_team', e.target.value)}
-                      className="bg-white border border-slate-300 rounded-none px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
-                    />
-                    <select
-                      value={m.gender}
-                      onChange={(e) => handleMemberChange(idx, 'gender', e.target.value)}
-                      className="bg-white border border-slate-300 rounded-none px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
-                    >
-                      <option value="Female">Female</option>
-                      <option value="Male">Male</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    <input
-                      type="text"
-                      placeholder="College Roll No (e.g. 24AD001)"
-                      value={m.college_id_no}
-                      onChange={(e) => handleMemberChange(idx, 'college_id_no', e.target.value.toUpperCase())}
-                      className="bg-white border border-slate-300 rounded-none px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
-                    />
-                  </div>
-                </div>
-              ))}
+              <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-3 sm:gap-3">
+                <LanyardRail className="sm:block" />
+                {members.map((m, idx) => (
+                  <TeamMemberIdCard
+                    key={idx}
+                    index={idx}
+                    memberNumber={idx + 2}
+                    name={m.name}
+                    role={m.role_in_team}
+                    email={m.email}
+                    editable
+                    gender={m.gender}
+                    collegeIdNo={m.college_id_no}
+                    railMode="shared-sm"
+                    onChange={(field, value) => handleMemberChange(idx, field, value)}
+                  />
+                ))}
+              </div>
             </div>
 
             {/* Form Actions */}
@@ -320,7 +278,8 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
         )}
 
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

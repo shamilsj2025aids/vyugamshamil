@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle, MessageSquare } from '@/components/ui/google-material-icons';
+import { ArrowRight, CheckCircle, Phone, Send } from '@/components/ui/google-material-icons';
+import { motion } from 'motion/react';
 import { apiClient } from '../../api/client';
-import { ScrollReveal } from '../common/ScrollReveal';
+import { STUDENT_COORDINATORS } from '../../config/contact';
+import { ContactGlobe } from './ContactGlobe';
+
+const smoothEase = [0.25, 0.1, 0.25, 1] as const;
 
 export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
@@ -35,101 +39,201 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 bg-gradient-to-b from-purple-100/50 via-purple-50/55 to-purple-100/60 backdrop-blur-[2px] border-t border-purple-300/70 scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        
-        <ScrollReveal direction="up" distance={20} duration={650} className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-purple-100/70 border border-purple-200 text-[#2e1065] text-xs font-bold tracking-wide uppercase">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>CENTRAL HELPDESK</span>
-          </div>
+    <section
+      id="contact"
+      className="relative isolate scroll-mt-20 overflow-hidden border-t border-purple-200 bg-gradient-to-br from-violet-100/80 via-[#fbf9fe] to-purple-50 py-20 sm:py-24"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-purple-300/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-violet-300/25 blur-3xl" />
 
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-serif">
-            Contact <span className="text-[#2e1065]">Organizing Committee</span>
+      <div className="relative mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+        <motion.header
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.7, ease: smoothEase }}
+          className="mx-auto max-w-2xl space-y-4 text-center"
+        >
+          <h2
+            className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
+            style={{ fontFamily: '"Space Grotesk", sans-serif' }}
+          >
+            <span className="mr-3 inline-block font-normal sm:mr-4" style={{ fontFamily: '"Momo Signature", cursive' }}>
+              Contact
+            </span>{' '}
+            <span className="text-[#6d28d9]" style={{ fontFamily: '"Anton", sans-serif', fontWeight: 400 }}>
+              Us
+            </span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Have questions regarding team formation, problem statements, or finale accommodation? Reach out to our team.
+          <p className="mx-auto max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base" style={{ fontFamily: '"DM Sans", sans-serif' }}>
+            Questions about registration, submissions, or the event? Reach our student coordinators or send us a message.
           </p>
-        </ScrollReveal>
+        </motion.header>
 
-        <div className="max-w-3xl mx-auto">
-          
-          {/* Contact Form */}
-          <ScrollReveal direction="up" delay={80} distance={24} duration={700} className="w-full">
-          <form onSubmit={handleSubmit} className="bg-white/90 backdrop-blur-sm p-5 sm:p-8 rounded-none border border-purple-200/80 space-y-4 shadow-xs w-full">
-            <h3 className="text-xl font-bold text-slate-900 mb-2 font-serif">Send Us a Message</h3>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
+          <motion.div
+            initial={{ opacity: 0, x: -18 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.75, delay: 0.08, ease: smoothEase }}
+            className="flex flex-col gap-6"
+          >
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-slate-900 sm:text-2xl" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+                Get in touch
+              </h3>
+              <p className="max-w-md text-sm leading-relaxed text-slate-600" style={{ fontFamily: '"DM Sans", sans-serif' }}>
+                Call a student coordinator for help with team registration, eligibility, or event information.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              {STUDENT_COORDINATORS.map(({ name, phone }, index) => (
+                <motion.a
+                  key={phone}
+                  href={`tel:${phone}`}
+                  aria-label={`Call ${name} at ${phone}`}
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.45, delay: 0.16 + index * 0.1, ease: smoothEase }}
+                  whileHover={{ x: 4, scale: 1.01 }}
+                  className="group flex items-center gap-3 rounded-xl border border-purple-200/80 bg-white/80 p-4 shadow-sm shadow-purple-950/5 backdrop-blur-sm transition-colors hover:border-purple-400 hover:bg-white"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-purple-200 bg-purple-50 text-[#6d28d9] transition-colors group-hover:bg-purple-100">
+                    <Phone className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-purple-700">
+                      Student Coordinator
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm font-bold text-slate-900">{name}</span>
+                  </span>
+                  <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-600">{phone}</span>
+                  <ArrowRight className="size-4 shrink-0 text-purple-500 transition-transform group-hover:translate-x-1" />
+                </motion.a>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: smoothEase }}
+              className="relative overflow-hidden rounded-2xl border border-purple-200/70 bg-gradient-to-br from-white/40 to-purple-100/40 px-4 pt-2"
+            >
+              <ContactGlobe />
+              <p className="relative z-10 -mt-2 pb-4 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-700/80">
+                Sri Eshwar College of Engineering · Coimbatore
+              </p>
+            </motion.div>
+          </motion.div>
+
+          <motion.form
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.75, delay: 0.16, ease: smoothEase }}
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-5 rounded-2xl border border-purple-200/80 bg-white/90 p-6 shadow-xl shadow-purple-950/5 backdrop-blur-sm sm:p-8"
+          >
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 sm:text-xl" style={{ fontFamily: '"Space Grotesk", sans-serif' }}>
+                Send us a message
+              </h3>
+              <p className="mt-1 text-sm text-slate-500" style={{ fontFamily: '"DM Sans", sans-serif' }}>
+                We’ll get back to you as soon as we can.
+              </p>
+            </div>
+
+            <div aria-hidden="true" className="h-2 w-full opacity-50" style={{ backgroundImage: 'radial-gradient(circle, #8b5cf6 1px, transparent 1.2px)', backgroundSize: '7px 7px' }} />
 
             {responseMsg && (
-              <div className={`p-4 rounded-none flex items-center gap-3 text-xs font-semibold border ${
-                responseMsg.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'
-              }`}>
-                {responseMsg.type === 'success' && <CheckCircle className="w-4 h-4 shrink-0" />}
+              <div
+                role={responseMsg.type === 'error' ? 'alert' : 'status'}
+                className={`flex items-center gap-3 rounded-lg border p-3 text-sm font-semibold ${
+                  responseMsg.type === 'success'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-rose-200 bg-rose-50 text-rose-700'
+                }`}
+              >
+                {responseMsg.type === 'success' && <CheckCircle className="size-4 shrink-0" />}
                 <span>{responseMsg.text}</span>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="contact-name" className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Your Name *
+                </label>
                 <input
+                  id="contact-name"
                   type="text"
                   required
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(event) => setName(event.target.value)}
                   placeholder="Arjun Vikram"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/15"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email Address (@sece.ac.in) *</label>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="contact-email" className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Email Address *
+                </label>
                 <input
+                  id="contact-email"
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="arjun@sece.ac.in"
-                  className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@sece.ac.in"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/15"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Subject</label>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="contact-subject" className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Subject
+              </label>
               <input
+                id="contact-subject"
                 type="text"
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                placeholder="Query regarding problem statement selection"
-                className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
+                onChange={(event) => setSubject(event.target.value)}
+                placeholder="How can we help?"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/15"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Message *</label>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="contact-message" className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Message *
+              </label>
               <textarea
+                id="contact-message"
                 required
-                rows={4}
+                rows={5}
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Type your query or helpdesk question in detail..."
-                className="w-full bg-slate-50 border border-slate-300 rounded-none px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#2e1065] focus:ring-1 focus:ring-[#2e1065]"
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Tell us what you need help with..."
+                className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/15"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSending}
-              className="w-full py-3 rounded-none bg-[#2e1065] hover:bg-[#3b0764] text-white font-bold text-xs shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#2e1065] px-6 text-sm font-bold text-white shadow-lg shadow-purple-950/15 transition hover:bg-[#4c1d95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send className="w-4 h-4 text-white" />
-              <span>{isSending ? 'Sending...' : 'Submit Helpdesk Query'}</span>
+              <Send className="size-4" />
+              <span>{isSending ? 'Sending...' : 'Send Message'}</span>
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </button>
-          </form>
-          </ScrollReveal>
-
+          </motion.form>
         </div>
-
       </div>
     </section>
   );

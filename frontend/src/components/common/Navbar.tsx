@@ -189,10 +189,21 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
       onMouseEnter={() => setIslandHovered(true)}
       onMouseLeave={() => setIslandHovered(false)}
       initial={{ opacity: 0, scale: 0.7, width: 0 }}
-      animate={{ opacity: 1, scale: 1, width: 'auto' }}
-      exit={{ opacity: 0, scale: 0.7, width: 0 }}
-      transition={{ type: 'spring', stiffness: 200, damping: 24, mass: 0.85 }}
-      style={{ borderRadius: islandHovered ? 24 : 9999 }}
+      animate={{
+        opacity: 1,
+        scale: 1,
+        width: 'auto',
+        borderRadius: islandHovered ? 24 : 9999,
+      }}
+      exit={{ opacity: 0, scale: 0.7, width: 0, borderRadius: 9999 }}
+      transition={{
+        type: 'spring',
+        stiffness: 260,
+        damping: 28,
+        mass: 0.8,
+        borderRadius: { duration: 0.22, ease: 'easeInOut' },
+        opacity: { duration: 0.18, ease: 'easeOut' },
+      }}
       className="relative shrink-0 z-50 bg-[#180838] text-white border border-purple-400/35 shadow-[0_8px_28px_rgba(24,8,56,0.4)] cursor-pointer select-none overflow-hidden"
     >
       <motion.div layout="position" className="px-4 py-2 flex flex-col items-center">
@@ -234,10 +245,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
         <AnimatePresence>
           {islandHovered && (
             <motion.div
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 26, mass: 0.9 }}
+              initial={{ opacity: 0, height: 0, marginTop: 0, y: -6 }}
+              animate={{ opacity: 1, height: 'auto', marginTop: 12, y: 0 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0, y: -4 }}
+              transition={{
+                type: 'spring',
+                stiffness: 320,
+                damping: 34,
+                mass: 0.75,
+                opacity: { duration: 0.18, ease: 'easeOut' },
+                y: { duration: 0.2, ease: 'easeOut' },
+              }}
               className="w-64 space-y-3 overflow-hidden"
             >
               <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-purple-200/80 font-semibold">
@@ -293,7 +311,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
         transition={{ type: 'spring', stiffness: 280, damping: 28 }}
         className={`w-full flex justify-between ${
           pastHero
-            ? 'items-start gap-2 sm:gap-3'
+            ? 'items-center gap-2 sm:gap-3'
             : 'items-stretch gap-0 rounded-full bg-white/90 backdrop-blur-md border border-purple-200/70 shadow-lg shadow-purple-950/10'
         }`}
       >

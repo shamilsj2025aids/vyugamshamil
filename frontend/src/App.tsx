@@ -13,9 +13,9 @@ import { FAQSection } from './components/landing/FAQSection';
 import { ContactSection } from './components/landing/ContactSection';
 import { ScrollReveal } from './components/common/ScrollReveal';
 import { SpecialText } from './components/ui/special-text';
+import { NotchedExploreCard } from './components/landing/NotchedExploreCard';
 import { useAuth } from './context/AuthContext';
 import { PencilLoader } from './components/ui/loader-1';
-import { BookOpen, Layers, HelpCircle, Info, ArrowRight } from '@/components/ui/google-material-icons';
 
 // Lazy loaded dynamic modules to keep the initial landing page bundle ultra-light and lightning fast
 const ProblemList = React.lazy(() => import('./components/problems/ProblemList').then(m => ({ default: m.ProblemList })));
@@ -236,7 +236,7 @@ const MainAppContent: React.FC = () => {
             <ProcessFlowSection />
             
             {/* Quick Explore Dedicated Pages Directory on Home */}
-            <section className="py-16 bg-gradient-to-b from-purple-50/50 via-white/55 to-purple-100/45 backdrop-blur-[2px] border-t border-purple-300/70">
+            <section className="py-16 border-t border-purple-200/80 bg-[#f6f1ff]">
               <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 space-y-10">
                 <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-2xl mx-auto space-y-3">
                   <h2 className="inline-flex flex-wrap items-baseline justify-center gap-3 sm:gap-5 text-3xl sm:text-4xl font-extrabold text-slate-900 font-serif">
@@ -253,30 +253,30 @@ const MainAppContent: React.FC = () => {
                     {
                       id: 'about',
                       title: 'About VyugamAI',
-                      desc: 'Department of AI & DS mission, vision, and core pillars of innovation.',
-                      icon: Info,
-                      btn: 'Explore Section'
+                      desc: 'Discover the vision and people behind Vyugam AI.',
+                      image: '/images/explore/about-collaboration.jpg',
+                      imageAlt: 'Colleagues collaborating around a laptop'
                     },
                     {
                       id: 'problems',
                       title: 'Problem Statements',
-                      desc: 'Curated deep-tech challenges focused exclusively on Artificial Intelligence domains.',
-                      icon: BookOpen,
-                      btn: 'Browse Challenges'
+                      desc: 'Explore technology challenges across AI and emerging fields.',
+                      image: '/images/explore/problem-technology.jpg',
+                      imageAlt: 'Detailed view of a processor on a circuit board'
                     },
                     {
                       id: 'process',
                       title: 'Timeline & Process',
-                      desc: 'Interactive 5-phase progression from registrations to the grand finale.',
-                      icon: Layers,
-                      btn: 'View Timeline'
+                      desc: 'Follow the event journey from registration to the finale.',
+                      image: '/images/explore/timeline-planning.jpg',
+                      imageAlt: 'A team discussing plans around a meeting table'
                     },
                     {
                       id: 'faq',
                       title: 'Helpdesk & FAQs',
-                      desc: 'Answers to eligibility rules, team formation, templates, and travel queries.',
-                      icon: HelpCircle,
-                      btn: 'Read FAQs'
+                      desc: 'Get answers about eligibility, submissions, and event logistics.',
+                      image: '/images/explore/faq-teamwork.jpg',
+                      imageAlt: 'A team working together on an event setup'
                     }
                   ].map((card, idx) => (
                     <ScrollReveal
@@ -286,27 +286,13 @@ const MainAppContent: React.FC = () => {
                       duration={650}
                       className="h-full"
                     >
-                      <div
+                      <NotchedExploreCard
+                        title={card.title}
+                        description={card.desc}
+                        image={card.image}
+                        imageAlt={card.imageAlt}
                         onClick={() => handleTabChange(card.id)}
-                        className="p-6 rounded-none bg-white/90 backdrop-blur-sm border border-purple-200 hover:border-[#6D15C2] hover:bg-purple-50/70 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer h-full"
-                      >
-                        <div className="space-y-3">
-                          <div className="w-12 h-12 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] flex items-center justify-center group-hover:bg-[#2e1065] group-hover:text-white transition-all shadow-xs">
-                            <card.icon className="w-6 h-6" />
-                          </div>
-                          <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#2e1065] transition-colors">
-                            {card.title}
-                          </h3>
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            {card.desc}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#2e1065] pt-2 border-t border-purple-100">
-                          <span>{card.btn}</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
+                      />
                     </ScrollReveal>
                   ))}
                 </div>
@@ -391,10 +377,7 @@ const MainAppContent: React.FC = () => {
 
       {/* Floating Interactive VyugamAI Assistant Chatbot (Lazy-loaded) */}
       <React.Suspense fallback={null}>
-        <ChatBotWidget
-          setActiveTab={handleTabChange}
-          onOpenAuthModal={handleOpenAuthModal}
-        />
+        <ChatBotWidget />
       </React.Suspense>
     </div>
   );

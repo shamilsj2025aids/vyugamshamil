@@ -466,7 +466,6 @@ export const HeroSection: React.FC = () => {
 
         <div className="absolute inset-x-0 bottom-5 z-10 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/65 sm:bottom-7 sm:text-xs">
           <ArrowDown className="h-4 w-4" />
-          <span>{prefersReducedMotion ? 'About Vyugam AI below' : 'Scroll to fill'}</span>
         </div>
       </div>
     </section>

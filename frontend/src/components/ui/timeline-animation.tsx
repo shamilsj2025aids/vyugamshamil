@@ -9,6 +9,7 @@ interface TimelineContentProps {
   customVariants?: Variants;
   timelineRef: React.RefObject<HTMLElement | null>;
   className?: string;
+  hoverScale?: number;
   as?: "div" | "h1" | "h2" | "p" | "span" | "article";
 }
 
@@ -18,6 +19,7 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
   customVariants,
   timelineRef,
   className = "",
+  hoverScale,
   as = "div",
 }) => {
   const isInView = useInView(timelineRef, { once: true, margin: "-80px" });
@@ -28,6 +30,11 @@ export const TimelineContent: React.FC<TimelineContentProps> = ({
       custom={animationNum}
       initial="hidden"
       animate={isInView ? "visible" : "hidden"}
+      whileHover={hoverScale ? {
+        scale: hoverScale,
+        zIndex: 20,
+        transition: { type: "spring", stiffness: 320, damping: 24 },
+      } : undefined}
       variants={customVariants}
       className={className}
     >

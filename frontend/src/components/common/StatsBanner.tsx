@@ -56,10 +56,11 @@ export const StatsBanner: React.FC = () => {
               animationNum={0}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="lg:flex-[7] flex-[6] flex flex-col justify-between relative bg-purple-50/70 overflow-hidden rounded-xl border border-purple-200/80 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card lg:flex-[7] flex-[6] flex flex-col justify-between relative bg-purple-50/70 overflow-hidden rounded-xl border border-purple-200/80 p-6"
             >
               <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f1a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f1a_1px,transparent_1px)] bg-[size:44px_48px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
-              <div className="relative z-10 w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-6">
+              <div className="stat-hover-icon relative z-10 w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-6">
                 <Users className="w-5 h-5" />
               </div>
               <article className="relative z-10 mt-auto">
@@ -79,7 +80,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={1}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="lg:flex-[3] flex-[4] lg:h-fit lg:shrink-0 flex flex-col justify-between relative bg-[#6d28d9] text-white overflow-hidden rounded-xl border border-purple-500 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card lg:flex-[3] flex-[4] lg:h-fit lg:shrink-0 flex flex-col justify-between relative bg-[#6d28d9] text-white overflow-hidden rounded-xl border border-purple-500 p-6"
             >
               <article className="mt-auto">
                 <div className="flex items-center justify-between">
@@ -87,7 +89,7 @@ export const StatsBanner: React.FC = () => {
                     <div className="text-3xl font-extrabold">24 Hrs</div>
                     <p className="text-purple-100 text-sm mt-0.5">Non-Stop Build Sprint</p>
                   </div>
-                  <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+                  <div className="stat-hover-icon w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                     <Clock className="w-6 h-6 text-white" />
                   </div>
                 </div>
@@ -101,7 +103,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={2}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
             >
               <div className="flex justify-between items-start gap-4">
                 <div>
@@ -110,7 +113,7 @@ export const StatsBanner: React.FC = () => {
                     Healthcare, FinTech, AgriTech, EdTech, Sustainability &amp; Smart Campus
                   </p>
                 </div>
-                <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                <div className="stat-hover-icon w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
               </div>
@@ -120,7 +123,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={3}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
             >
               <div className="flex justify-between items-start gap-4">
                 <div>
@@ -129,7 +133,7 @@ export const StatsBanner: React.FC = () => {
                     Direct guidance from industry engineers and AI &amp; DS faculty
                   </p>
                 </div>
-                <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                <div className="stat-hover-icon w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
               </div>
@@ -139,7 +143,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={4}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card flex flex-col justify-between relative bg-[#111111] text-white overflow-hidden rounded-xl border border-slate-800 p-6"
             >
               <div className="flex justify-between items-start gap-4">
                 <div>
@@ -148,7 +153,7 @@ export const StatsBanner: React.FC = () => {
                     Working prototypes pitched before the Grand Finale jury
                   </p>
                 </div>
-                <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                <div className="stat-hover-icon w-11 h-11 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
               </div>
@@ -161,7 +166,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={5}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="lg:flex-[3] flex-[4] flex flex-col justify-between relative bg-[#6d28d9] text-white overflow-hidden rounded-xl border border-purple-500 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card lg:flex-[3] flex-[4] flex flex-col justify-between relative bg-[#6d28d9] text-white overflow-hidden rounded-xl border border-purple-500 p-6"
             >
               <article className="mt-auto">
                 <div className="flex items-center justify-between">
@@ -169,7 +175,7 @@ export const StatsBanner: React.FC = () => {
                     <div className="text-3xl font-extrabold">₹1,00,000+</div>
                     <p className="text-purple-100 text-sm mt-0.5">Total Prize Pool &amp; Incubation</p>
                   </div>
-                  <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
+                  <div className="stat-hover-icon w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center">
                     <Trophy className="w-6 h-6 text-white" />
                   </div>
                 </div>
@@ -180,7 +186,8 @@ export const StatsBanner: React.FC = () => {
               animationNum={6}
               customVariants={revealVariants}
               timelineRef={statsRef}
-              className="lg:flex-[7] flex-[6] flex flex-col justify-between relative bg-purple-50/70 overflow-hidden rounded-xl border border-purple-200/80 p-6"
+              hoverScale={1.035}
+              className="stat-hover-card lg:flex-[7] flex-[6] flex flex-col justify-between relative bg-purple-50/70 overflow-hidden rounded-xl border border-purple-200/80 p-6"
             >
               <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f1a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f1a_1px,transparent_1px)] bg-[size:44px_48px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
               <article className="relative z-10 mt-auto">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Minus, HelpCircle, MessageSquare, ArrowRight, Search } from '@/components/ui/google-material-icons';
+import { AnimatePresence, motion } from 'motion/react';
 import { apiClient } from '../api/client';
 
 interface FAQPageProps {
@@ -183,15 +184,20 @@ export const FAQPage: React.FC<FAQPageProps> = ({ setActiveTab }) => {
                 filteredFaqs.map((faq: any, idx: number) => {
                   const isOpen = openIndex === idx;
                   return (
-                    <div
+                    <motion.div
                       key={idx}
+                      layout
+                      transition={{ layout: { duration: 0.28, ease: 'easeInOut' } }}
                       className="border border-slate-200 rounded-none overflow-hidden transition-all bg-white"
                     >
                       <button
                         onClick={() => toggleAccordion(idx)}
                         className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors cursor-pointer"
                       >
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                        <span
+                          className="text-xs sm:text-sm font-bold text-slate-900 leading-snug"
+                          style={{ fontFamily: '"Space Grotesk", sans-serif' }}
+                        >
                           {faq.question}
                         </span>
                         
@@ -206,12 +212,23 @@ export const FAQPage: React.FC<FAQPageProps> = ({ setActiveTab }) => {
                         </div>
                       </button>
 
-                      {isOpen && (
-                        <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 bg-slate-50/30">
-                          {faq.answer}
-                        </div>
-                      )}
-                    </div>
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            key="answer"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.24, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3 bg-slate-50/30">
+                              {faq.answer}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
                   );
                 })
               )}

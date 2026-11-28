@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Plus, Minus, HelpCircle } from '@/components/ui/google-material-icons';
+import { Plus, Minus } from '@/components/ui/google-material-icons';
 import { ScrollReveal } from '../common/ScrollReveal';
+import { AnimatePresence, motion } from 'motion/react';
 
 interface FAQSectionProps {
   setActiveTab?: (tab: string) => void;
@@ -43,11 +44,6 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
           
           {/* Left Column: Headline & Action */}
           <ScrollReveal direction="up" distance={22} duration={650} className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-none bg-purple-50 border border-purple-200 text-[#2e1065] text-xs font-bold tracking-wide uppercase">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>HELP & SUPPORT</span>
-            </div>
-
             <h2 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-bold text-slate-900 font-serif leading-[1.15] tracking-tight">
               Got Questions?<br />
               <span className="text-[#2e1065]">We've Got Answers.</span>
@@ -62,13 +58,21 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
             {faqs.map((faq, idx) => {
               const isOpen = openIdx === idx;
               return (
-                <div key={idx} className="py-6 first:pt-0">
+                <motion.div
+                  key={idx}
+                  layout
+                  transition={{ layout: { duration: 0.28, ease: 'easeInOut' } }}
+                  className="py-6 first:pt-0"
+                >
                   <button
                     type="button"
                     onClick={() => setOpenIdx(isOpen ? null : idx)}
                     className="w-full text-left flex items-start justify-between gap-6 cursor-pointer group"
                   >
-                    <span className="font-serif text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#2e1065] transition-colors leading-snug">
+                    <span
+                      className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-[#2e1065] transition-colors leading-snug"
+                      style={{ fontFamily: '"Space Grotesk", sans-serif' }}
+                    >
                       {faq.q}
                     </span>
                     <div className={`w-8 h-8 rounded-none flex items-center justify-center shrink-0 transition-all ${
@@ -84,12 +88,23 @@ export const FAQSection: React.FC<FAQSectionProps> = () => {
                     </div>
                   </button>
 
-                  {isOpen && (
-                    <div className="pt-4 pr-12 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="answer"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-4 pr-12 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </ScrollReveal>

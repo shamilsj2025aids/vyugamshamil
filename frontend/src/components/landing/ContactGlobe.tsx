@@ -19,6 +19,7 @@ export const ContactGlobe: React.FC = () => {
   const [rotation, setRotation] = useState(-73);
   const [isDragging, setIsDragging] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
   const [countries, setCountries] = useState<GeoPermissibleObjects[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -30,7 +31,11 @@ export const ContactGlobe: React.FC = () => {
     if (!container) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(Boolean(entry?.isIntersecting)),
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        setIsVisible(visible);
+        if (visible) setHasBeenVisible(true);
+      },
       { threshold: 0.1 },
     );
     observer.observe(container);
@@ -38,6 +43,8 @@ export const ContactGlobe: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!hasBeenVisible) return;
+
     const controller = new AbortController();
 
     const loadCountries = async () => {
@@ -59,7 +66,7 @@ export const ContactGlobe: React.FC = () => {
 
     void loadCountries();
     return () => controller.abort();
-  }, []);
+  }, [hasBeenVisible]);
 
   useEffect(() => {
     if (!isVisible || isDragging || prefersReducedMotion) return;

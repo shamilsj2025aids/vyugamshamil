@@ -27,12 +27,125 @@ function getTimeLeft() {
   };
 }
 
+interface DynamicIslandContentProps {
+  islandHovered: boolean;
+  isAuthenticated: boolean;
+  userName: string | null;
+  onOpenPortal: () => void;
+  onRegister: () => void;
+}
+
+const DynamicIslandContent: React.FC<DynamicIslandContentProps> = ({
+  islandHovered,
+  isAuthenticated,
+  userName,
+  onOpenPortal,
+  onRegister,
+}) => {
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <motion.div layout="position" className="px-4 py-2 flex flex-col items-center">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex items-center font-mono text-xs sm:text-sm font-bold tracking-wider tabular-nums text-white whitespace-nowrap">
+          {timeLeft.hasDays && (
+            <>
+              <NumberFlow value={Number(timeLeft.d)} format={{ minimumIntegerDigits: 2 }} />
+              <span className="mr-1">d</span>
+            </>
+          )}
+          <NumberFlow value={Number(timeLeft.h)} format={{ minimumIntegerDigits: 2 }} />
+          <span>:</span>
+          <NumberFlow value={Number(timeLeft.m)} format={{ minimumIntegerDigits: 2 }} />
+          <span>:</span>
+          <NumberFlow value={Number(timeLeft.s)} format={{ minimumIntegerDigits: 2 }} />
+        </span>
+
+        <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
+
+        <span
+          className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+            isAuthenticated
+              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/40'
+              : 'bg-rose-500/20 text-rose-400 border border-rose-400/40'
+          }`}
+          title={isAuthenticated ? 'Registered' : 'Not Registered'}
+        >
+          {isAuthenticated ? (
+            <Check className="w-3 h-3 stroke-[3]" />
+          ) : (
+            <X className="w-3 h-3 stroke-[3]" />
+          )}
+        </span>
+      </div>
+
+      <AnimatePresence>
+        {islandHovered && (
+          <motion.div
+            initial={{ opacity: 0, height: 0, marginTop: 0, y: -6 }}
+            animate={{ opacity: 1, height: 'auto', marginTop: 12, y: 0 }}
+            exit={{ opacity: 0, height: 0, marginTop: 0, y: -4 }}
+            transition={{
+              type: 'spring',
+              stiffness: 320,
+              damping: 34,
+              mass: 0.75,
+              opacity: { duration: 0.18, ease: 'easeOut' },
+              y: { duration: 0.2, ease: 'easeOut' },
+            }}
+            className="w-64 space-y-3 overflow-hidden"
+          >
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-purple-200/80 font-semibold">
+              <span>Deadline</span>
+              <span className={isAuthenticated ? 'text-emerald-400' : 'text-rose-400'}>
+                {isAuthenticated ? 'Registered' : 'Not Registered'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-1.5 text-center py-1">
+              {[
+                { val: Number(timeLeft.d), lbl: 'DAYS' },
+                { val: Number(timeLeft.h), lbl: 'HRS' },
+                { val: Number(timeLeft.m), lbl: 'MIN' },
+                { val: Number(timeLeft.s), lbl: 'SEC' },
+              ].map((unit) => (
+                <div key={unit.lbl}>
+                  <div className="font-mono text-lg font-bold tabular-nums leading-none">
+                    <NumberFlow value={unit.val} format={{ minimumIntegerDigits: 2 }} />
+                  </div>
+                  <div className="text-[8px] tracking-widest text-purple-200/60 mt-1">{unit.lbl}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <span className="text-[11px] text-purple-100/80 truncate">
+                {isAuthenticated && userName ? userName : 'Complete team registration'}
+              </span>
+              <button
+                onClick={isAuthenticated ? onOpenPortal : onRegister}
+                className="shrink-0 px-3 py-1 rounded-full bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white transition-colors cursor-pointer"
+              >
+                {isAuthenticated ? 'Portal →' : 'Register →'}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenAuthModal }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [islandHovered, setIslandHovered] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
 
   useEffect(() => {
     const checkScroll = () => {
@@ -52,11 +165,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
       window.removeEventListener('resize', checkScroll);
     };
   }, [activeTab]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTimeLeft(getTimeLeft()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const navTabs = [
     { id: 'home', label: 'Home' },
@@ -206,96 +314,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
       }}
       className="relative shrink-0 z-50 bg-[#180838] text-white border border-purple-400/35 shadow-[0_8px_28px_rgba(24,8,56,0.4)] cursor-pointer select-none overflow-hidden"
     >
-      <motion.div layout="position" className="px-4 py-2 flex flex-col items-center">
-        {/* Compact top row (always visible) */}
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center font-mono text-xs sm:text-sm font-bold tracking-wider tabular-nums text-white whitespace-nowrap">
-            {timeLeft.hasDays && (
-              <>
-                <NumberFlow value={Number(timeLeft.d)} format={{ minimumIntegerDigits: 2 }} />
-                <span className="mr-1">d</span>
-              </>
-            )}
-            <NumberFlow value={Number(timeLeft.h)} format={{ minimumIntegerDigits: 2 }} />
-            <span>:</span>
-            <NumberFlow value={Number(timeLeft.m)} format={{ minimumIntegerDigits: 2 }} />
-            <span>:</span>
-            <NumberFlow value={Number(timeLeft.s)} format={{ minimumIntegerDigits: 2 }} />
-          </span>
-
-          <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
-
-          <span
-            className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
-              isAuthenticated
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/40'
-                : 'bg-rose-500/20 text-rose-400 border border-rose-400/40'
-            }`}
-            title={isAuthenticated ? 'Registered' : 'Not Registered'}
-          >
-            {isAuthenticated ? (
-              <Check className="w-3 h-3 stroke-[3]" />
-            ) : (
-              <X className="w-3 h-3 stroke-[3]" />
-            )}
-          </span>
-        </div>
-
-        {/* Expanded content inside the same morphing island (no box around countdown) */}
-        <AnimatePresence>
-          {islandHovered && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, marginTop: 0, y: -6 }}
-              animate={{ opacity: 1, height: 'auto', marginTop: 12, y: 0 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0, y: -4 }}
-              transition={{
-                type: 'spring',
-                stiffness: 320,
-                damping: 34,
-                mass: 0.75,
-                opacity: { duration: 0.18, ease: 'easeOut' },
-                y: { duration: 0.2, ease: 'easeOut' },
-              }}
-              className="w-64 space-y-3 overflow-hidden"
-            >
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-purple-200/80 font-semibold">
-                <span>Deadline</span>
-                <span className={isAuthenticated ? 'text-emerald-400' : 'text-rose-400'}>
-                  {isAuthenticated ? 'Registered' : 'Not Registered'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-4 gap-1.5 text-center py-1">
-                {[
-                  { val: Number(timeLeft.d), lbl: 'DAYS' },
-                  { val: Number(timeLeft.h), lbl: 'HRS' },
-                  { val: Number(timeLeft.m), lbl: 'MIN' },
-                  { val: Number(timeLeft.s), lbl: 'SEC' },
-                ].map((u) => (
-                  <div key={u.lbl}>
-                    <div className="font-mono text-lg font-bold tabular-nums leading-none">
-                      <NumberFlow value={u.val} format={{ minimumIntegerDigits: 2 }} />
-                    </div>
-                    <div className="text-[8px] tracking-widest text-purple-200/60 mt-1">{u.lbl}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pb-1">
-                <span className="text-[11px] text-purple-100/80 truncate">
-                  {isAuthenticated && user ? user.name : 'Complete team registration'}
-                </span>
-                <button
-                  onClick={() => (isAuthenticated ? setActiveTab('student-portal') : onOpenAuthModal('register'))}
-                  className="shrink-0 px-3 py-1 rounded-full bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white transition-colors cursor-pointer"
-                >
-                  {isAuthenticated ? 'Portal →' : 'Register →'}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+      <DynamicIslandContent
+        islandHovered={islandHovered}
+        isAuthenticated={isAuthenticated}
+        userName={user?.name ?? null}
+        onOpenPortal={() => setActiveTab('student-portal')}
+        onRegister={() => onOpenAuthModal('register')}
+      />
     </motion.div>
   );
 

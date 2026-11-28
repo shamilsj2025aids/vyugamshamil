@@ -40,6 +40,14 @@ export const HeroSection: React.FC = () => {
     typeof window !== 'undefined' ? localStorage.getItem('vyugam_hero_border') !== 'false' : true,
   );
   const prefersReducedMotion = useReducedMotion();
+  const [shaderReady, setShaderReady] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const timer = window.setTimeout(() => setShaderReady(true), 500);
+    return () => window.clearTimeout(timer);
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const onToggle = (e: Event) => {
@@ -103,7 +111,7 @@ export const HeroSection: React.FC = () => {
   useEffect(() => {
     const container = heroContainerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container || !canvas || !showBorder) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -134,7 +142,7 @@ export const HeroSection: React.FC = () => {
       const bounds = container.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -385,7 +393,7 @@ export const HeroSection: React.FC = () => {
       container.removeEventListener('mouseleave', handleMouseLeave);
       container.removeEventListener('click', handleClick);
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, showBorder]);
 
   return (
     <section
@@ -401,19 +409,18 @@ export const HeroSection: React.FC = () => {
         {/* 1. ShaderGradientBackground (lowered brightness, colors unchanged) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-[#5b21b6]"
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-violet-300 via-purple-500 to-purple-900"
           style={{ filter: `brightness(${BG_BRIGHTNESS}) saturate(1.12)` }}
         >
-          <React.Suspense
-            fallback={
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-300 via-purple-500 to-purple-900" />
-            }
-          >
-            <ShaderGradientBackground
-              animate={prefersReducedMotion ? 'off' : 'on'}
-              isHovered={false}
-            />
-          </React.Suspense>
+          {shaderReady && !prefersReducedMotion && (
+            <React.Suspense
+              fallback={
+                <div className="absolute inset-0 bg-gradient-to-br from-violet-300 via-purple-500 to-purple-900" />
+              }
+            >
+              <ShaderGradientBackground animate="on" isHovered={false} />
+            </React.Suspense>
+          )}
         </div>
 
         {/* 2. Text Tunnel Canvas */}

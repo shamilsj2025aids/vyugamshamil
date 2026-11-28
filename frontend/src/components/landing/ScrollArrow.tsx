@@ -39,6 +39,9 @@ export const ScrollArrow: React.FC<{
   const debugRef    = useRef<SVGPathElement>(null);
   const debugSRef   = useRef<SVGCircleElement>(null);
   const debugERef   = useRef<SVGCircleElement>(null);
+  const drawRef = useRef<(sy: number) => void>(() => {});
+  const drawFrameRef = useRef<number | null>(null);
+  const latestScrollRef = useRef(0);
 
   const { scrollY } = useScroll();
 
@@ -107,13 +110,22 @@ export const ScrollArrow: React.FC<{
     const aboutSection  = wrap.querySelector<HTMLElement>('#about');
     if (!ySvg || !heroSection || !heroContainer || !aboutSection) return;
 
-    const wrapRect  = wrap.getBoundingClientRect();
-    const yRect     = ySvg.getBoundingClientRect();
-    const heroRect  = heroSection.getBoundingClientRect();
-    const contRect  = heroContainer.getBoundingClientRect();
-    const aboutRect = aboutSection.getBoundingClientRect();
-
+    const wrapRect = wrap.getBoundingClientRect();
+    const heroRect = heroSection.getBoundingClientRect();
     const vh = window.innerHeight;
+    const heroScrollRange = Math.max(1, heroRect.height - vh);
+    const heroTopPage = heroRect.top + sy;
+    const heroProgress = (sy - heroTopPage) / heroScrollRange;
+
+    if (heroProgress < BIRTH_START_PROGRESS) {
+      if (svg.style.display !== 'none') svg.style.display = 'none';
+      return;
+    }
+    if (svg.style.display === 'none') svg.style.display = '';
+
+    const yRect = ySvg.getBoundingClientRect();
+    const contRect = heroContainer.getBoundingClientRect();
+    const aboutRect = aboutSection.getBoundingClientRect();
     const wrapW = wrapRect.width;
     const wrapH = wrapRect.height;
     if (wrapW <= 0 || wrapH <= 0) return;
@@ -122,17 +134,6 @@ export const ScrollArrow: React.FC<{
     svg.setAttribute('viewBox', `0 0 ${wrapW} ${wrapH}`);
     svg.style.width  = `${wrapW}px`;
     svg.style.height = `${wrapH}px`;
-
-    // Hero scrollYProgress (matches HeroSection's offset: ['start start', 'end end'])
-    const heroScrollRange = Math.max(1, heroRect.height - vh);
-    const heroTopPage = heroRect.top + sy;
-    const heroProgress = (sy - heroTopPage) / heroScrollRange;
-
-    if (heroProgress < BIRTH_START_PROGRESS) {
-      svg.style.display = 'none';
-      return;
-    }
-    svg.style.display = '';
 
     // Live wrapper-relative coordinates (-1.5px Y overlap seals subpixel hairline seam with Y stem)
     const S: Pt = {
@@ -248,19 +249,37 @@ export const ScrollArrow: React.FC<{
     }
   };
 
+  drawRef.current = draw;
+
+  const scheduleDraw = (sy: number) => {
+    latestScrollRef.current = sy;
+    if (drawFrameRef.current !== null) return;
+
+    drawFrameRef.current = window.requestAnimationFrame(() => {
+      drawFrameRef.current = null;
+      drawRef.current(latestScrollRef.current);
+    });
+  };
+
   useLayoutEffect(() => {
     if (prefersReducedMotion) return;
-    const update = () => draw(window.scrollY);
+    const update = () => drawRef.current(window.scrollY);
     update();
     document.fonts?.ready?.then(update);
     const ro = new ResizeObserver(update);
     if (wrapperRef.current) ro.observe(wrapperRef.current);
-    return () => ro.disconnect();
-  }, [prefersReducedMotion]);
+    return () => {
+      ro.disconnect();
+      if (drawFrameRef.current !== null) {
+        window.cancelAnimationFrame(drawFrameRef.current);
+        drawFrameRef.current = null;
+      }
+    };
+  }, [prefersReducedMotion, wrapperRef]);
 
   useMotionValueEvent(scrollY, 'change', (sy) => {
     if (prefersReducedMotion) return;
-    draw(sy);
+    scheduleDraw(sy);
   });
 
   if (prefersReducedMotion) return null;

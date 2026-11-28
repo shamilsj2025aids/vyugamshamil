@@ -57,15 +57,12 @@ function useGSAP(
 
 export type JourneyItem = {
   id: string;
-  stage: string;
-  timeframe: string;
+  date: string;
   title: string;
   content: string;
 };
 
 export type TimelineProps = {
-  title?: string;
-  periodLabel?: string;
   textColor?: string;
   mutedTextColor?: string;
   activeColor?: string;
@@ -105,59 +102,73 @@ function usePrefersReducedMotion() {
   );
 }
 
-// 5 Sequential Hackathon Stages from the User's Image
+// Event dates and milestones from the supplied hackathon timeline.
 export const allJourneyItems: JourneyItem[] = [
   {
-    id: "stage-01",
-    stage: "Stage 01",
-    timeframe: "November – December 2026",
-    title: "Team Formation",
-    content: "Assemble teams of 4 students, verify collegiate domains, and finalize official team profiles.",
+    id: "event-01",
+    date: "14 DEC 2026",
+    title: "Official Launch",
+    content: "Official launch of the Vyugam AI Hackathon.",
   },
   {
-    id: "stage-02",
-    stage: "Stage 02",
-    timeframe: "December 2026",
-    title: "Problem Statement Selection",
-    content: "Review 50+ curated problem statements strictly focused on Artificial Intelligence and Machine Learning domains.",
+    id: "event-02",
+    date: "20 DEC 2026",
+    title: "Team Formation Deadline",
+    content: "Deadline to complete team formation.",
   },
   {
-    id: "stage-03",
-    stage: "Stage 03",
-    timeframe: "December 2026 – January 2027",
-    title: "Ideation Phase",
-    content: "Prepare technical architecture decks, system block diagrams, and submit foundational proposals.",
+    id: "event-03",
+    date: "25 DEC 2026",
+    title: "Problem Statement Release",
+    content: "Problem statements are released to participating teams.",
   },
   {
-    id: "stage-04",
-    stage: "Stage 04",
-    timeframe: "January – February 2027",
-    title: "Prototype & Code Walkthrough",
-    content: "Engineer full working prototypes, commit code to GitHub, and deliver video walkthrough demos.",
+    id: "event-04",
+    date: "20 JAN 2027",
+    title: "Round 1 Submission",
+    content: "Submit the idea proposal and presentation for Round 1.",
   },
   {
-    id: "stage-05",
-    stage: "Stage 05",
-    timeframe: "February – March 2027",
-    title: "24-Hour Grand Finale Hackathon",
-    content: "Continuous 24-hour physical hackathon live on campus at Sri Eshwar College with expert jury awards.",
+    id: "event-05",
+    date: "05 FEB 2027",
+    title: "Result of Round 1",
+    content: "Round 1 results are announced.",
+  },
+  {
+    id: "event-06",
+    date: "22 FEB 2027",
+    title: "Round 2",
+    content: "Round 2 takes place for teams advancing from the first round.",
+  },
+  {
+    id: "event-07",
+    date: "06 MAR 2027",
+    title: "Result of Round 2",
+    content: "Round 2 results are announced.",
+  },
+  {
+    id: "event-08",
+    date: "15–16 MAR 2027",
+    title: "Grand Finale",
+    content: "The Vyugam AI Hackathon concludes with the Grand Finale.",
   },
 ];
 
 export default function Timeline({
-  title = "Project Timeline",
-  periodLabel = "2026 — 2027",
   textColor = "var(--color-foreground, #000000)",
   mutedTextColor = "var(--color-muted-foreground, #475569)",
   activeColor = "#7e22ce",
   backgroundColor = "var(--color-background, #ffffff)",
   imageUrl = "/sece_logo/vyugam-logo.png",
   imageAlt = "Vyugam AI Hackathon Official Logo",
+  duration,
+  scrollDuration = 1.2,
 }: TimelineProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const wholeSliderRef = useRef<HTMLDivElement>(null);
   const trackLineRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const stepDuration = Math.max(0.08, Math.min((duration ?? scrollDuration) / 10, 0.18));
 
   const sectionStyle: CSSProperties = {
     color: textColor,
@@ -181,43 +192,45 @@ export default function Timeline({
       gsap.set(slider, { clearProps: "transform" });
       gsap.set(".journey-line", { width: "100%" });
       items.forEach((item) => {
-        gsap.set(`.jl-${item.id}`, { scaleY: 1 });
+        gsap.set(`.jl-up-${item.id}, .jl-down-${item.id}`, { scaleY: 1 });
         gsap.set(`.jd-${item.id}`, { scale: 1 });
-        gsap.set(`.card-${item.id}`, { opacity: 1, y: 0 });
+        gsap.set(`.card-title-${item.id}, .card-date-${item.id}`, { opacity: 1, y: 0 });
       });
       return;
     }
 
-    // Initialize animation values
     items.forEach((item, index) => {
       const isTop = index % 2 === 0;
-      gsap.set(`.jl-${item.id}`, {
+      gsap.set(`.jl-up-${item.id}`, {
         scaleY: 0,
-        transformOrigin: isTop ? "bottom bottom" : "top top",
+        transformOrigin: "bottom bottom",
+      });
+      gsap.set(`.jl-down-${item.id}`, {
+        scaleY: 0,
+        transformOrigin: "top top",
       });
       gsap.set(`.jd-${item.id}`, { scale: 0 });
-      gsap.set(`.card-${item.id}`, {
+      gsap.set(`.card-title-${item.id}`, {
         opacity: 0,
         y: isTop ? -18 : 18,
       });
+      gsap.set(`.card-date-${item.id}`, {
+        opacity: 0,
+        y: isTop ? 18 : -18,
+      });
     });
+
     gsap.set(".journey-line", { width: "0%" });
 
-    // Mathematical horizontal distance required to bring the final card into full view
     const getMaxScroll = () => {
-      if (!slider) return 0;
-      // Scroll until slider end is comfortably visible with right-side margin
-      const totalWidth = slider.scrollWidth;
-      const viewWidth = window.innerWidth;
-      return Math.max(0, totalWidth - viewWidth + 60);
+      return Math.max(0, slider.scrollWidth - window.innerWidth + 60);
     };
 
-    // Single unified Master Timeline tied to the sticky section scroll
     const masterTl = gsap.timeline({
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: "bottom bottom",
+        end: "bottom 112%",
         scrub: 0.6,
         invalidateOnRefresh: true,
       },
@@ -226,47 +239,42 @@ export default function Timeline({
       },
     });
 
-    // 1. Smooth horizontal track sliding across normalized duration [0, 1]
     masterTl.to(
       slider,
       {
         x: () => -getMaxScroll(),
-        ease: "none",
         duration: 1,
       },
-      0
+      0,
     );
-
-    // 2. Active line progress across normalized duration [0, 1]
     masterTl.to(
       ".journey-line",
       {
         width: "100%",
-        ease: "none",
         duration: 1,
       },
-      0
+      0,
     );
 
-    // 3. Staggered reveal for each milestone along the track
-    const stepDuration = 0.12;
-    const intervals = [0.06, 0.25, 0.44, 0.63, 0.82];
+    const firstMilestone = 0.06;
+    const lastMilestone = 0.82;
+    const milestoneInterval =
+      items.length > 1
+        ? (lastMilestone - firstMilestone) / (items.length - 1)
+        : 0;
 
     items.forEach((item, index) => {
-      const startT = intervals[index] ?? (0.06 + index * 0.19);
+      const startT = firstMilestone + milestoneInterval * index;
 
-      // Stem extension
       masterTl.to(
-        `.jl-${item.id}`,
+        `.jl-up-${item.id}, .jl-down-${item.id}`,
         {
           scaleY: 1,
           duration: stepDuration * 0.45,
           ease: "power1.out",
         },
-        startT
+        startT,
       );
-
-      // Node dot pop
       masterTl.to(
         `.jd-${item.id}`,
         {
@@ -274,19 +282,17 @@ export default function Timeline({
           duration: stepDuration * 0.4,
           ease: "back.out(2)",
         },
-        startT + stepDuration * 0.15
+        startT + stepDuration * 0.15,
       );
-
-      // Card content fade and slide into position
       masterTl.to(
-        `.card-${item.id}`,
+        `.card-title-${item.id}, .card-date-${item.id}`,
         {
           opacity: 1,
           y: 0,
           duration: stepDuration * 0.65,
           ease: "power2.out",
         },
-        startT + stepDuration * 0.25
+        startT + stepDuration * 0.25,
       );
     });
 
@@ -299,7 +305,7 @@ export default function Timeline({
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, { dependencies: [reducedMotion], scope: sectionRef });
+  }, { dependencies: [reducedMotion, duration, scrollDuration], scope: sectionRef });
 
   return (
     <section
@@ -313,36 +319,22 @@ export default function Timeline({
         {/* Horizontal Moving Canvas Container */}
         <div
           ref={wholeSliderRef}
-          className="flex h-[76vh] items-center gap-6 sm:gap-8 md:gap-12 px-4 sm:px-6 md:px-14 relative w-max"
+          className="flex h-[96vh] items-center gap-6 sm:gap-8 md:gap-12 px-4 sm:px-6 md:px-14 relative w-max"
         >
-          {/* Leading Media & Overview Card */}
-          <div className="h-[64vh] sm:h-[66vh] w-[78vw] sm:w-[28vw] min-w-[260px] max-w-[390px] flex flex-col justify-between p-5 sm:p-6 bg-slate-50 border border-slate-200 shadow-sm shrink-0 relative z-10">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-100 text-[#2e1065] text-xs font-mono font-bold tracking-widest uppercase">
-                {periodLabel}
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-slate-900 leading-none">
-                {title}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                Official 5-stage progression timeline for VyugamAI hackathon participants.
-              </p>
-            </div>
-
-            <div className="h-[46%] w-full overflow-hidden border border-slate-200 bg-white shadow-inner flex items-center justify-center p-3">
-              <img
-                src={imageUrl}
-                alt={imageAlt}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-contain"
-              />
-            </div>
+          {/* Leading logo panel */}
+          <div className="relative z-10 flex h-[64vh] w-[78vw] min-w-[260px] max-w-[390px] shrink-0 self-start items-center justify-center border border-slate-200 bg-slate-50 p-6 shadow-sm sm:h-[66vh] sm:w-[28vw] sm:p-8">
+            <img
+              src={imageUrl}
+              alt={imageAlt}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="h-full w-full object-contain"
+            />
           </div>
 
-          {/* Milestones Track: contains the center timeline line and the 5 milestones */}
-          <div className="relative flex items-center gap-6 sm:gap-8 md:gap-12 h-full">
+          {/* Milestones Track: contains the center line and alternating event/date headings */}
+          <div className="relative flex h-full items-center gap-6 pl-6 sm:gap-8 md:gap-12">
             {/* Continuous Center Track Line (Dot sits exactly on this line) */}
             <div
               ref={trackLineRef}
@@ -354,7 +346,7 @@ export default function Timeline({
               />
             </div>
 
-            {/* 5 Distinct Alternating Milestone Columns */}
+            {/* Alternating event and date headings */}
             {allJourneyItems.map((item, index) => {
               const isTop = index % 2 === 0;
 
@@ -366,18 +358,15 @@ export default function Timeline({
                   {isTop ? (
                     /* ================= TOP MILESTONE ================= */
                     <>
-                      {/* Top Card: parked strictly above (50% - 36px) - ZERO text overlap */}
+                      {/* Event title and description above the track */}
                       <div
-                        className={`card-${item.id} absolute left-0 right-0 bottom-[calc(50%+36px)] flex flex-col justify-end space-y-2`}
+                        className={`card-title-${item.id} absolute left-0 right-0 bottom-[calc(50%+36px)] flex flex-col justify-end space-y-2`}
                       >
-                        <div className="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-none bg-purple-100 text-[#2e1065] text-[11px] font-mono font-bold tracking-wider uppercase">
-                          {item.stage} • {item.timeframe}
-                        </div>
-                        <h4 className="text-base sm:text-lg md:text-xl font-black leading-tight text-slate-900 tracking-tight">
+                        <h4 className={`title-${item.id} text-lg sm:text-xl md:text-2xl font-black leading-tight text-slate-900 tracking-tight`}>
                           {item.title}
                         </h4>
                         <p
-                          className="text-xs sm:text-sm leading-relaxed text-slate-600 line-clamp-3 font-medium"
+                          className={`description-${item.id} text-xs sm:text-sm leading-relaxed text-slate-600 font-medium`}
                           style={mutedTextStyle}
                         >
                           {item.content}
@@ -386,9 +375,20 @@ export default function Timeline({
 
                       {/* Vertical Stem: goes from dot (50%) UP to card bottom (50% - 36px) */}
                       <div
-                        className={`absolute left-8 bottom-1/2 w-[2px] h-9 -translate-x-1/2 origin-bottom rounded-full pointer-events-none z-10 jl-${item.id}`}
+                        className={`absolute left-8 bottom-1/2 w-[2px] h-9 -translate-x-1/2 origin-bottom rounded-full pointer-events-none z-10 jl-up-${item.id}`}
                         style={activeStyle}
                       />
+                      <div
+                        className={`absolute left-8 top-1/2 w-[2px] h-9 -translate-x-1/2 origin-top rounded-full pointer-events-none z-10 jl-down-${item.id}`}
+                        style={activeStyle}
+                      />
+                      <div
+                        className={`card-date-${item.id} absolute left-0 right-0 top-[calc(50%+36px)] flex flex-col justify-start`}
+                      >
+                        <h3 className={`date-${item.id} text-lg sm:text-xl md:text-2xl font-black leading-tight tracking-tight text-[#2e1065]`}>
+                          {item.date}
+                        </h3>
+                      </div>
 
                       {/* Node Dot: positioned DEAD-CENTER on the horizontal timeline line */}
                       <div
@@ -399,6 +399,18 @@ export default function Timeline({
                   ) : (
                     /* ================= BOTTOM MILESTONE ================= */
                     <>
+                      <div
+                        className={`card-date-${item.id} absolute left-0 right-0 bottom-[calc(50%+36px)] flex flex-col justify-end`}
+                      >
+                        <h3 className={`date-${item.id} text-lg sm:text-xl md:text-2xl font-black leading-tight tracking-tight text-[#2e1065]`}>
+                          {item.date}
+                        </h3>
+                      </div>
+                      <div
+                        className={`absolute left-8 bottom-1/2 w-[2px] h-9 -translate-x-1/2 origin-bottom rounded-full pointer-events-none z-10 jl-up-${item.id}`}
+                        style={activeStyle}
+                      />
+
                       {/* Node Dot: positioned DEAD-CENTER on the horizontal timeline line */}
                       <div
                         className={`absolute left-8 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full pointer-events-none z-20 shadow-md border-2 border-white jd-${item.id}`}
@@ -407,22 +419,19 @@ export default function Timeline({
 
                       {/* Vertical Stem: goes from dot (50%) DOWN to card top (50% + 36px) */}
                       <div
-                        className={`absolute left-8 top-1/2 w-[2px] h-9 -translate-x-1/2 origin-top rounded-full pointer-events-none z-10 jl-${item.id}`}
+                        className={`absolute left-8 top-1/2 w-[2px] h-9 -translate-x-1/2 origin-top rounded-full pointer-events-none z-10 jl-down-${item.id}`}
                         style={activeStyle}
                       />
 
-                      {/* Bottom Card: parked strictly below (50% + 36px) - ZERO text overlap */}
+                      {/* Event title and description below the track */}
                       <div
-                        className={`card-${item.id} absolute left-0 right-0 top-[calc(50%+36px)] flex flex-col justify-start space-y-2`}
+                        className={`card-title-${item.id} absolute left-0 right-0 top-[calc(50%+36px)] flex flex-col justify-start space-y-2`}
                       >
-                        <div className="inline-flex items-center gap-1.5 w-fit px-2.5 py-0.5 rounded-none bg-purple-100 text-[#2e1065] text-[11px] font-mono font-bold tracking-wider uppercase">
-                          {item.stage} • {item.timeframe}
-                        </div>
-                        <h4 className="text-base sm:text-lg md:text-xl font-black leading-tight text-slate-900 tracking-tight">
+                        <h4 className={`title-${item.id} text-lg sm:text-xl md:text-2xl font-black leading-tight text-slate-900 tracking-tight`}>
                           {item.title}
                         </h4>
                         <p
-                          className="text-xs sm:text-sm leading-relaxed text-slate-600 line-clamp-3 font-medium"
+                          className={`description-${item.id} text-xs sm:text-sm leading-relaxed text-slate-600 font-medium`}
                           style={mutedTextStyle}
                         >
                           {item.content}

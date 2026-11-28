@@ -8,21 +8,18 @@ export const ProcessFlowSection: React.FC = () => {
       <span id="process" className="absolute -top-20" />
 
       {/* Lead-in Header */}
-      <div className="pt-20 pb-12 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-        <ScrollReveal direction="up" distance={20} duration={650} className="space-y-3">
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight font-sans">
-            Project Timeline <span className="text-[#2e1065]">2026–2027</span>
+      <div className="mx-auto max-w-6xl px-4 pt-12 pb-0 text-center sm:px-6 lg:px-8">
+        <ScrollReveal direction="up" distance={20} duration={650}>
+          <h2 className="flex flex-wrap justify-center gap-x-2 text-3xl font-black uppercase tracking-tight text-slate-900 sm:text-5xl">
+            <span>PROJECT</span>
+            <span>TIMELINE</span>
+            <span className="text-[#2e1065]">2027</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium max-w-2xl mx-auto">
-            Scroll
-          </p>
         </ScrollReveal>
       </div>
 
       {/* Interactive GSAP Pinned Horizontal Timeline */}
       <Timeline
-        title="Project Timeline"
-        periodLabel="2026 — 2027"
         textColor="#0f172a"
         mutedTextColor="#64748b"
         activeColor="#7e22ce"

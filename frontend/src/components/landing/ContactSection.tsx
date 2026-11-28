@@ -123,7 +123,7 @@ export const ContactSection: React.FC = () => {
               className="relative overflow-hidden rounded-2xl border border-purple-200/70 bg-gradient-to-br from-white/40 to-purple-100/40 px-4 pt-2"
             >
               <ContactGlobe />
-              <p className="relative z-10 -mt-4 pb-4 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-700/80">
+              <p className="relative z-10 mt-2 pb-4 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-700/80">
                 Sri Eshwar College of Engineering · Coimbatore
               </p>
             </motion.div>

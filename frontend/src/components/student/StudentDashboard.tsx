@@ -3,11 +3,11 @@ import { Users, FileText, Plus } from '@/components/ui/google-material-icons';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { PencilLoader } from '../ui/loader-1';
+import Team2 from '../ui/team-2';
 import type { Team } from '../../types';
 import { CreateTeamModal } from './CreateTeamModal';
 import { IdeaSubmissionForm } from './IdeaSubmissionForm';
 import { TeamTicket } from './TeamTicket';
-import { LanyardRail, TeamMemberIdCard } from './TeamMemberIdCard';
 
 export const StudentDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -174,48 +174,47 @@ export const StudentDashboard: React.FC = () => {
         department={user?.department || 'Department of AI & DS'}
       />
 
-      {/* Sub Tabs */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 pb-2">
+      {/* Dashboard Navigation */}
+      <nav
+        aria-label="Team dashboard navigation"
+        className="flex w-fit max-w-full flex-wrap items-center gap-2 rounded-full border border-purple-100 bg-white/80 p-1.5 shadow-sm"
+      >
         <button
+          type="button"
           onClick={() => setActiveSubTab('roster')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeSubTab === 'roster' ? 'bg-blue-50 text-[#1755a7] border border-blue-200' : 'text-slate-600 hover:text-slate-900'
+          aria-current={activeSubTab === 'roster' ? 'page' : undefined}
+          className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 sm:px-5 sm:text-base ${
+            activeSubTab === 'roster'
+              ? 'bg-[#2e1065] text-white shadow-md'
+              : 'text-slate-600 hover:bg-purple-50 hover:text-[#2e1065]'
           }`}
         >
-          <Users className="w-4 h-4" />
+          <Users className="h-5 w-5" />
           <span>Team Roster ({teamData?.members?.length || 0} Members)</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveSubTab('submission')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeSubTab === 'submission' ? 'bg-blue-50 text-[#1755a7] border border-blue-200' : 'text-slate-600 hover:text-slate-900'
+          aria-current={activeSubTab === 'submission' ? 'page' : undefined}
+          className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 sm:px-5 sm:text-base ${
+            activeSubTab === 'submission'
+              ? 'bg-[#2e1065] text-white shadow-md'
+              : 'text-slate-600 hover:bg-purple-50 hover:text-[#2e1065]'
           }`}
         >
-          <FileText className="w-4 h-4" />
+          <FileText className="h-5 w-5" />
           <span>Idea Submission & PPT</span>
         </button>
-      </div>
+      </nav>
 
       {/* Tab Content 1: Roster */}
       {activeSubTab === 'roster' && (
         <div className="space-y-6">
-          <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <LanyardRail className="lg:block" />
-            {teamData?.members.map((m, idx) => (
-              <TeamMemberIdCard
-                key={m.id || idx}
-                index={idx}
-                memberNumber={idx + 1}
-                name={m.name}
-                role={m.role_in_team}
-                email={m.email}
-                editable={false}
-                gender={m.gender}
-                railMode="shared-lg"
-              />
-            ))}
-          </div>
+          <Team2
+            members={teamData?.members ?? []}
+            className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+          />
         </div>
       )}
 

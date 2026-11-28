@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Users, AlertCircle, LogIn, CheckCircle2 } from '@/components/ui/google-material-icons';
+import Team2 from '@/components/ui/team-2';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
-import { LanyardRail, TeamMemberIdCard } from './TeamMemberIdCard';
 
 interface CreateTeamModalProps {
   isOpen: boolean;
@@ -235,24 +235,13 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                 </h4>
               </div>
 
-              <div className="relative grid grid-cols-1 items-start gap-4 sm:grid-cols-3 sm:gap-3">
-                <LanyardRail className="sm:block" />
-                {members.map((m, idx) => (
-                  <TeamMemberIdCard
-                    key={idx}
-                    index={idx}
-                    memberNumber={idx + 2}
-                    name={m.name}
-                    role={m.role_in_team}
-                    email={m.email}
-                    editable
-                    gender={m.gender}
-                    collegeIdNo={m.college_id_no}
-                    railMode="shared-sm"
-                    onChange={(field, value) => handleMemberChange(idx, field, value)}
-                  />
-                ))}
-              </div>
+              <Team2
+                members={members}
+                editable
+                memberNumberOffset={1}
+                className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 xl:grid-cols-3"
+                onChange={(idx, field, value) => handleMemberChange(idx, field, value)}
+              />
             </div>
 
             {/* Form Actions */}

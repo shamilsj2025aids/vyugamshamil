@@ -236,7 +236,7 @@ const MainAppContent: React.FC = () => {
             <ProcessFlowSection />
             
             {/* Quick Explore Dedicated Pages Directory on Home */}
-            <section className="py-16 border-t border-purple-200/80 bg-[#f6f1ff]">
+            <section className="pt-6 pb-16 border-t border-purple-200/80 bg-[#f6f1ff]">
               <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 space-y-10">
                 <ScrollReveal direction="up" distance={20} duration={700} className="text-center max-w-2xl mx-auto space-y-3">
                   <h2 className="inline-flex flex-wrap items-baseline justify-center gap-3 sm:gap-5 text-3xl sm:text-4xl font-extrabold text-slate-900 font-serif">

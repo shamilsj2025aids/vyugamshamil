@@ -79,3 +79,6 @@ temp/
 tmp/
 scratch/
 uploads/
+
+# Local execution notes
+EXECUTION.md

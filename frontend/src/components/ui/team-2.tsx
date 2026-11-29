@@ -1,4 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { TeamAvatarPicker } from '../student/TeamAvatarPicker';
+import { getTeamAvatarOption, type TeamAvatarId } from '../student/teamAvatarData';
 
 export interface Team2Member {
   id?: string;
@@ -7,6 +9,7 @@ export interface Team2Member {
   role_in_team: string;
   gender?: string;
   college_id_no?: string;
+  avatar_id?: string;
 }
 
 type MemberField = 'name' | 'email' | 'role_in_team' | 'gender' | 'college_id_no';
@@ -16,7 +19,9 @@ interface Team2Props {
   editable?: boolean;
   memberNumberOffset?: number;
   className?: string;
+  usedAvatarIds?: string[];
   onChange?: (index: number, field: MemberField, value: string) => void;
+  onAvatarChange?: (index: number, avatarId: TeamAvatarId) => void;
 }
 
 const fieldClassName =
@@ -27,7 +32,9 @@ export function Team2({
   editable = false,
   memberNumberOffset = 0,
   className = '',
+  usedAvatarIds = [],
   onChange,
+  onAvatarChange,
 }: Team2Props) {
   const prefersReducedMotion = useReducedMotion();
   const gridClassName =
@@ -39,6 +46,7 @@ export function Team2({
         const memberNumber = memberNumberOffset + index + 1;
         const labelId = `team-member-${memberNumber}`;
         const initial = member.name.trim().charAt(0).toUpperCase() || '?';
+        const avatar = getTeamAvatarOption(member.avatar_id);
 
         return (
           <motion.article
@@ -50,19 +58,33 @@ export function Team2({
             className="group relative mt-10 overflow-visible rounded-[18px] border border-violet-300/15 bg-[#24143d] px-5 pb-5 pt-[7.25rem] text-center text-white shadow-lg shadow-black/25 transition-shadow duration-300 hover:border-violet-200/30 hover:shadow-xl hover:shadow-black/35"
           >
             <div className="absolute inset-x-0 -top-10 flex justify-center">
-              <div className="size-[136px] rounded-full border-[10px] border-[#170d27] bg-[#392653] p-2 shadow-lg shadow-black/40 transition-transform duration-300 group-hover:-translate-y-1">
-                <div
-                  aria-hidden="true"
-                  className="flex size-full items-center justify-center rounded-full bg-violet-700 text-white"
-                >
-                  <span
-                    className="text-5xl leading-none"
-                    style={{ fontFamily: '"Climate Crisis", sans-serif' }}
+              {editable ? (
+                <TeamAvatarPicker
+                  name={member.name}
+                  gender={member.gender}
+                  selectedAvatarId={member.avatar_id || 'initial'}
+                  usedAvatarIds={usedAvatarIds}
+                  onChange={(avatarId) => onAvatarChange?.(index, avatarId)}
+                />
+              ) : (
+                <div className="size-[136px] rounded-full border-[10px] border-[#170d27] bg-[#392653] p-2 shadow-lg shadow-black/40 transition-transform duration-300 group-hover:-translate-y-1">
+                  <div
+                    aria-hidden="true"
+                    className="flex size-full items-center justify-center overflow-hidden rounded-full bg-violet-700 text-white"
                   >
-                    {initial}
-                  </span>
+                    {avatar ? (
+                      <img src={avatar.src} alt="" className="size-full object-cover" />
+                    ) : (
+                      <span
+                        className="text-5xl leading-none"
+                        style={{ fontFamily: '"Climate Crisis", sans-serif' }}
+                      >
+                        {initial}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className="flex min-h-[15rem] flex-col items-center">

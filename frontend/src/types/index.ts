@@ -34,6 +34,7 @@ export interface TeamMember {
   gender: string;
   college_id_no?: string;
   year_of_study?: string;
+  avatar_id?: string;
 }
 
 export interface Submission {

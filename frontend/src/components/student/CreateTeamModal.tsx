@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Users, AlertCircle, LogIn, CheckCircle2 } from '@/components/ui/google-material-icons';
+import {
+  X,
+  AlertCircle,
+  LogIn,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+} from '@/components/ui/google-material-icons';
 import Team2 from '@/components/ui/team-2';
 import { useAuth } from '../../context/AuthContext';
 import { apiClient } from '../../api/client';
+import TeamAvatarPicker from './TeamAvatarPicker';
+import type { TeamAvatarId } from './teamAvatarData';
 
 interface CreateTeamModalProps {
   isOpen: boolean;
@@ -11,25 +20,48 @@ interface CreateTeamModalProps {
   onSuccess: () => void;
 }
 
+interface TeamFormMember {
+  name: string;
+  email: string;
+  role_in_team: string;
+  gender: string;
+  college_id_no: string;
+  year_of_study: string;
+  avatar_id: TeamAvatarId;
+}
+
 export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const { user } = useAuth();
   const [teamName, setTeamName] = useState('');
   const [college] = useState(user?.college || 'Sri Eshwar College of Engineering');
   const [track, setTrack] = useState('Software');
+  const [leaderAvatarId, setLeaderAvatarId] = useState<TeamAvatarId>('initial');
+  const [leaderCollegeIdNo, setLeaderCollegeIdNo] = useState('');
   
   // Exactly 3 additional members to make a total team of 4 (1 Leader + 3 Members)
-  const [members, setMembers] = useState<Array<{ name: string; email: string; role_in_team: string; gender: string; college_id_no: string; year_of_study: string }>>([
-    { name: '', email: '', role_in_team: 'Full Stack Developer', gender: 'Female', college_id_no: '', year_of_study: '3rd Year' },
-    { name: '', email: '', role_in_team: 'AI / Data Engineer', gender: 'Male', college_id_no: '', year_of_study: '3rd Year' },
-    { name: '', email: '', role_in_team: 'UI / UX & Research', gender: 'Female', college_id_no: '', year_of_study: '3rd Year' }
+  const [members, setMembers] = useState<TeamFormMember[]>([
+    { name: '', email: '', role_in_team: 'Full Stack Developer', gender: 'Female', college_id_no: '', year_of_study: '3rd Year', avatar_id: 'initial' },
+    { name: '', email: '', role_in_team: 'AI / Data Engineer', gender: 'Male', college_id_no: '', year_of_study: '3rd Year', avatar_id: 'initial' },
+    { name: '', email: '', role_in_team: 'UI / UX & Research', gender: 'Female', college_id_no: '', year_of_study: '3rd Year', avatar_id: 'initial' }
   ]);
+  const [currentMemberIndex, setCurrentMemberIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleMemberChange = (idx: number, field: string, value: string) => {
-    setMembers(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
+    setMembers((prev) => prev.map((member, index) => {
+      if (index !== idx) return member;
+      if (field === 'gender') return { ...member, gender: value, avatar_id: 'initial' };
+      return { ...member, [field]: value };
+    }));
+  };
+
+  const handleMemberAvatarChange = (idx: number, avatarId: TeamAvatarId) => {
+    setMembers((prev) => prev.map((member, index) => (
+      index === idx ? { ...member, avatar_id: avatarId } : member
+    )));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,6 +74,11 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
 
     if (!teamName.trim()) {
       setError('Please provide a unique team name.');
+      return;
+    }
+
+    if (!leaderCollegeIdNo.trim()) {
+      setError("Please enter the Team Leader's college roll number.");
       return;
     }
 
@@ -96,13 +133,16 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
         college,
         track,
         problem_statement_id: savedPsId,
+        leader_avatar_id: leaderAvatarId,
+        leader_college_id_no: leaderCollegeIdNo.trim(),
         members: members.map(m => ({
           name: m.name.trim(),
           email: m.email.trim().toLowerCase(),
           role_in_team: m.role_in_team,
           gender: m.gender,
           college_id_no: m.college_id_no.trim() || '24AD001',
-          year_of_study: m.year_of_study
+          year_of_study: m.year_of_study,
+          avatar_id: m.avatar_id,
         }))
       });
 
@@ -117,7 +157,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
       if (err.response?.data?.error) {
         setError(err.response.data.error);
       } else if (err.code === 'ERR_NETWORK' || !err.response) {
-        setError('Cannot connect to the Vyugam backend API server. Please ensure the backend is running on port 5000.');
+        setError('Cannot connect to the backend API. Ensure the backend is running and VITE_API_URL is configured correctly.');
       } else if (err.response?.status === 401) {
         setError('Your login session has expired. Please sign in again.');
       } else {
@@ -130,18 +170,13 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="bg-white border border-slate-200 rounded-none max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
         
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-purple-50 border border-purple-200 rounded-none text-[#2e1065]">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 font-serif">Create New Hackathon Team</h3>
-              <p className="text-xs font-semibold text-slate-800">Vyugam AI Guideline: Team of exactly 4 students with recommended female participation</p>
-            </div>
+          <div className="min-w-0 pr-3">
+            <h3 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-slate-900">Forge Your Team</h3>
+            <p className="text-xs font-semibold text-slate-800">Vyugam AI Guideline: Team of exactly 4 students with recommended female participation</p>
           </div>
           <button onClick={onClose} className="p-2 text-slate-500 hover:text-slate-900 rounded-none bg-slate-200 hover:bg-slate-300 transition-colors cursor-pointer">
             <X className="w-5 h-5" />
@@ -224,7 +259,35 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
               <span className="text-[10px] bg-[#2e1065] text-white px-2 py-0.5 rounded-none font-bold uppercase tracking-wider">Leader</span>
             </div>
 
-            {/* Members List - Fixed to 3 slots for exactly 4 members total */}
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900">{user.name || 'Team Leader'}'s Avatar</h4>
+                <p className="mt-1 text-xs text-slate-600">Choose any portrait or keep your initial.</p>
+              </div>
+              <div className="flex flex-col items-center gap-3">
+                <TeamAvatarPicker
+                  compact
+                  name={user.name || 'Team Leader'}
+                  selectedAvatarId={leaderAvatarId}
+                  usedAvatarIds={members.map((member) => member.avatar_id)}
+                  onChange={setLeaderAvatarId}
+                />
+                <label htmlFor="team-leader-roll-no" className="w-full max-w-48 text-[10px] font-semibold uppercase tracking-wider text-slate-700">
+                  Team Leader Roll No. *
+                  <input
+                    id="team-leader-roll-no"
+                    type="text"
+                    required
+                    value={leaderCollegeIdNo}
+                    onChange={(event) => setLeaderCollegeIdNo(event.target.value.toUpperCase())}
+                    placeholder="e.g. 24AD001"
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 outline-none transition focus:border-[#2e1065] focus:ring-2 focus:ring-[#2e1065]/20"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Member carousel - enter one of the three additional members at a time */}
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] flex items-center gap-2">
@@ -235,12 +298,43 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                 </h4>
               </div>
 
+              <div className="mx-auto flex w-full max-w-sm items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setCurrentMemberIndex((index) => Math.max(index - 1, 0))}
+                  disabled={currentMemberIndex === 0}
+                  aria-label="Previous teammate"
+                  className="flex size-10 items-center justify-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-[#2e1065] hover:text-[#2e1065] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <span aria-live="polite" className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Teammate {currentMemberIndex + 1} of {members.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCurrentMemberIndex((index) => Math.min(index + 1, members.length - 1))}
+                  disabled={currentMemberIndex === members.length - 1}
+                  aria-label="Next teammate"
+                  className="flex size-10 items-center justify-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-[#2e1065] hover:text-[#2e1065] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+              </div>
+
               <Team2
-                members={members}
+                members={[members[currentMemberIndex]]}
                 editable
-                memberNumberOffset={1}
-                className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 xl:grid-cols-3"
-                onChange={(idx, field, value) => handleMemberChange(idx, field, value)}
+                memberNumberOffset={currentMemberIndex + 1}
+                usedAvatarIds={[
+                  leaderAvatarId,
+                  ...members
+                    .filter((_, index) => index !== currentMemberIndex)
+                    .map((member) => member.avatar_id),
+                ]}
+                className="mx-auto grid w-full max-w-sm grid-cols-1 items-start"
+                onChange={(_, field, value) => handleMemberChange(currentMemberIndex, field, value)}
+                onAvatarChange={(_, avatarId) => handleMemberAvatarChange(currentMemberIndex, avatarId)}
               />
             </div>
 

@@ -77,8 +77,12 @@ CREATE TABLE IF NOT EXISTS public.team_members (
   role_in_team TEXT NOT NULL,
   gender TEXT NOT NULL,
   college_id_no TEXT,
-  year_of_study TEXT
+  year_of_study TEXT,
+  avatar_id TEXT NOT NULL DEFAULT 'initial'
 );
+
+ALTER TABLE public.team_members
+  ADD COLUMN IF NOT EXISTS avatar_id TEXT NOT NULL DEFAULT 'initial';
 
 CREATE INDEX IF NOT EXISTS idx_members_team ON public.team_members (team_id);
 CREATE INDEX IF NOT EXISTS idx_members_email_lower ON public.team_members (LOWER(email));

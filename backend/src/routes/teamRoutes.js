@@ -5,6 +5,26 @@ const { db } = require('../database');
 const { authenticateToken } = require('../middleware/auth');
 const supabaseService = require('../services/supabaseService');
 
+const TEAM_AVATAR_IDS = new Set([
+  'initial',
+  'Boy1',
+  'Boy2',
+  'Boy3',
+  'Boy4',
+  'Girl1',
+  'Girl2',
+  'Girl3',
+  'Girl4',
+]);
+
+function isAvatarAllowedForGender(avatarId, gender) {
+  if (avatarId === 'initial') return true;
+  const normalizedGender = typeof gender === 'string' ? gender.trim().toLowerCase() : '';
+  return normalizedGender === 'male'
+    ? avatarId.startsWith('Boy')
+    : normalizedGender === 'female' && avatarId.startsWith('Girl');
+}
+
 // GET /api/teams/my-team
 router.get('/my-team', authenticateToken, (req, res) => {
   try {
@@ -62,6 +82,14 @@ router.post('/create', authenticateToken, async (req, res) => {
   try {
     const { name, college, track, members } = req.body;
     const leaderId = req.user.id;
+    const leaderAvatarId = req.body.leader_avatar_id || 'initial';
+    const leaderCollegeIdNo = typeof req.body.leader_college_id_no === 'string'
+      ? req.body.leader_college_id_no.trim()
+      : null;
+
+    if (!TEAM_AVATAR_IDS.has(leaderAvatarId)) {
+      return res.status(400).json({ success: false, error: 'The selected team leader avatar is not available.' });
+    }
 
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, error: 'Team name is required.' });
@@ -98,6 +126,12 @@ router.post('/create', authenticateToken, async (req, res) => {
     // Validate each member
     for (let i = 0; i < members.length; i++) {
       const m = members[i];
+      const avatarId = m.avatar_id ?? 'initial';
+      const gender = m.gender || 'Female';
+      if (!TEAM_AVATAR_IDS.has(avatarId) || !isAvatarAllowedForGender(avatarId, gender)) {
+        return res.status(400).json({ success: false, error: `Member #${i + 2} must choose an avatar matching their gender or use their initial.` });
+      }
+
       if (!m.name || !m.name.trim()) {
         return res.status(400).json({ success: false, error: `Member #${i + 2} is missing a full name.` });
       }
@@ -112,6 +146,12 @@ router.post('/create', authenticateToken, async (req, res) => {
       if (mEmail === leaderEmail) {
         return res.status(400).json({ success: false, error: `Member #${i + 2} cannot have the same email as the Team Leader.` });
       }
+    }
+
+    const selectedAvatarIds = [leaderAvatarId, ...members.map((member) => member.avatar_id ?? 'initial')]
+      .filter((avatarId) => avatarId !== 'initial');
+    if (new Set(selectedAvatarIds).size !== selectedAvatarIds.length) {
+      return res.status(400).json({ success: false, error: 'Each profile photo can only be used by one team member.' });
     }
 
     // Check for duplicate emails within the squad
@@ -149,19 +189,20 @@ router.post('/create', authenticateToken, async (req, res) => {
       email: leaderEmail,
       role_in_team: 'Team Leader',
       gender: leaderUser?.gender || 'Other',
-      college_id_no: leaderUser?.college_id_no || '24AD001',
-      year_of_study: '3rd Year'
+      college_id_no: leaderCollegeIdNo || leaderUser?.college_id_no || '24AD001',
+      year_of_study: '3rd Year',
+      avatar_id: leaderAvatarId,
     };
 
     db.prepare(`
-      INSERT INTO team_members (id, team_id, name, email, role_in_team, gender, college_id_no, year_of_study)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(leaderMember.id, leaderMember.team_id, leaderMember.name, leaderMember.email, leaderMember.role_in_team, leaderMember.gender, leaderMember.college_id_no, leaderMember.year_of_study);
+      INSERT INTO team_members (id, team_id, name, email, role_in_team, gender, college_id_no, year_of_study, avatar_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(leaderMember.id, leaderMember.team_id, leaderMember.name, leaderMember.email, leaderMember.role_in_team, leaderMember.gender, leaderMember.college_id_no, leaderMember.year_of_study, leaderMember.avatar_id);
 
     // Add 3 student members
     const insertMember = db.prepare(`
-      INSERT INTO team_members (id, team_id, name, email, role_in_team, gender, college_id_no, year_of_study)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO team_members (id, team_id, name, email, role_in_team, gender, college_id_no, year_of_study, avatar_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const allMembersToSync = [leaderMember];
@@ -173,11 +214,12 @@ router.post('/create', authenticateToken, async (req, res) => {
         name: m.name.trim(),
         email: m.email.trim().toLowerCase(),
         role_in_team: m.role_in_team || 'Developer',
-        gender: m.gender || 'Female',
+        gender: typeof m.gender === 'string' && m.gender.trim() ? m.gender.trim() : 'Female',
         college_id_no: m.college_id_no?.trim() || '24AD001',
-        year_of_study: m.year_of_study || '3rd Year'
+        year_of_study: m.year_of_study || '3rd Year',
+        avatar_id: m.avatar_id ?? 'initial',
       };
-      insertMember.run(mObj.id, mObj.team_id, mObj.name, mObj.email, mObj.role_in_team, mObj.gender, mObj.college_id_no, mObj.year_of_study);
+      insertMember.run(mObj.id, mObj.team_id, mObj.name, mObj.email, mObj.role_in_team, mObj.gender, mObj.college_id_no, mObj.year_of_study, mObj.avatar_id);
       allMembersToSync.push(mObj);
     }
 

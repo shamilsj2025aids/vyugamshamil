@@ -216,6 +216,7 @@ class SupabaseService {
           gender: member.gender || 'Female',
           college_id_no: member.college_id_no || '24AD001',
           year_of_study: member.year_of_study || '3rd Year',
+          avatar_id: member.avatar_id || 'initial',
         },
         { onConflict: 'id' }
       );

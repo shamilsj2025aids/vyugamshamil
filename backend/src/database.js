@@ -72,9 +72,14 @@ function initDb() {
       gender TEXT NOT NULL,
       college_id_no TEXT,
       year_of_study TEXT,
+      avatar_id TEXT NOT NULL DEFAULT 'initial',
       FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE CASCADE
     );
   `);
+  const teamMemberColumns = db.pragma('table_info(team_members)');
+  if (!teamMemberColumns.some((column) => column.name === 'avatar_id')) {
+    db.exec("ALTER TABLE team_members ADD COLUMN avatar_id TEXT NOT NULL DEFAULT 'initial'");
+  }
 
   // Submissions Table
   db.exec(`

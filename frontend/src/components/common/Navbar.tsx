@@ -249,20 +249,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onOpenA
       ) : (
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
-            type="button"
-            onClick={() => {
-              const current = localStorage.getItem('vyugam_hero_border') !== 'false';
-              const next = !current;
-              localStorage.setItem('vyugam_hero_border', String(next));
-              window.dispatchEvent(new CustomEvent('vyugam:toggle-hero-border', { detail: next }));
-            }}
-            className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-full transition-colors cursor-pointer"
-            title="Toggle Hero Border"
-          >
-            <span>Toggle Border</span>
-          </button>
-
-          <button
             onClick={() => onOpenAuthModal('login')}
             className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-purple-700 transition-colors cursor-pointer"
           >
